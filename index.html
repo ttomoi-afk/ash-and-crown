@@ -158,7 +158,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const $=s=>document.querySelector(s);
 // Claudeの外で仲間の地図を使うときは、Firebaseの設定(firebaseConfig)をここに入れる
-const FB_CONFIG=null;
+const FB_CONFIG={apiKey:"AIzaSyDNu5m8xYrV1Dd4dNbfklseeTUAuhoQQK0",authDomain:"ash-and-crown.firebaseapp.com",projectId:"ash-and-crown",storageBucket:"ash-and-crown.firebasestorage.app",messagingSenderId:"585676207496",appId:"1:585676207496:web:8e2c21789d9c413c89363d"};
 let SAMPLE=0;try{SAMPLE=localStorage.getItem('ashmere-sample')==='1'}catch(e){}
 let WORLD=null;try{if(!SAMPLE)WORLD=JSON.parse(localStorage.getItem('ashmere-world')||'null')}catch(e){}if(WORLD&&!(WORLD.wid&&WORLD.slot>=0&&WORLD.slot<4))WORLD=null;
 const N=48,KEY=WORLD?'ashmere-w-'+WORLD.wid:'ashmere-proto-v5',CDOC=WORLD?'w_'+WORLD.wid:'town5',TR=[3,4,6,8],YEARS=360,DAILY=8,TMAX=8,MYNAME=WORLD?WORLD.town:'アシュメア';
@@ -379,7 +379,7 @@ function save(){if(SAMPLE)return;if(WORLD)mpPub();S.savedAt=Date.now();try{local
 async function cloud(){if(!db||!uid)return;if(writing){again=true;return}writing=true;
  try{await db.doc('data/users/'+uid+'/'+CDOC).set({save:JSON.stringify(S),savedAt:S.savedAt});saveEl.textContent=WORLD?'仲間の地図・保存済み':'クラウドに保存済み'}catch(e){saveEl.textContent='この端末に保存'}
  writing=false;if(again){again=false;cloud()}}
-(async()=>{try{if(SAMPLE)return;if(!window.claude){const B=WORLD?await backend():null;if(B)mpStart(B.db,B.uid);else if(WORLD)saveEl.textContent='仲間の地図につながっていません';return}if(!claude.use)return;const u=await claude.use('user');const d=await claude.use('db');if(!u||!d)return;
+(async()=>{try{if(SAMPLE)return;if(!window.claude){await new Promise(r=>setTimeout(r,0));const B=WORLD?await backend():null;if(B)mpStart(B.db,B.uid);else if(WORLD)saveEl.textContent='仲間の地図につながっていません';return}if(!claude.use)return;const u=await claude.use('user');const d=await claude.use('db');if(!u||!d)return;
  const id=await u.id();if(!id)return;const sn=await d.doc('data/users/'+id+'/'+CDOC).get();
  if(sn.exists){const x=sn.data();const r=x&&typeof x.save==='string'?JSON.parse(x.save):null;if(r&&(r.v===3||r.v===4)&&r.tiles&&r.tiles.length===N*N&&r.savedAt>S.savedAt){const sig=x=>x.tiles.map(t=>t.t[0]).join('');const old=sig(S);S=migrate(r);if(sig(S)!==old){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}location.reload();return}seasonLook();hud(1);toast('クラウドの続きから再開しました')}}
  db=d;uid=id;if(WORLD)mpStart(d,id);saveEl.textContent='クラウドに保存済み';cloud()}catch(e){saveEl.textContent='この端末に保存'}})();
@@ -1068,7 +1068,7 @@ function act(a){const[c,x,y]=a.split(':');
  if(c==='goto'){fly(+x);sheet.classList.remove('open');sheetFn=null;return}if(c==='rotr'){cam.yaw+=Math.PI/2;return}
  if(S.pending.length&&!['ok','ev','nat','gov','goal','advice','world','join','leave','limit','help'].includes(c)){showNext();return}
  if(c==='next'){if(limitOn()){if(tick()<=0){toast('今日の季節はここまで。明日また'+DAILY+'季節進められます');return}S.tick.n--}advance();return}
- if(c==='limit'){if(WORLD){if(!MP||!MP.uid||MP.owner!==MP.uid){toast('地図を作った人だけが切り替えられます');return}MP.db.doc('worlds/'+MP.wid).update({limit:!WLIMIT}).then(()=>{WLIMIT=!WLIMIT;hud(1);refresh()}).catch(()=>toast('切り替えられませんでした'));return}S.limit=S.limit===false;tick();save();hud(1);return refresh()}
+ if(c==='limit'){if(WORLD){if(!MP||!MP.uid||MP.owner!==MP.uid){toast('地図を作った人だけが切り替えられます');return}const v=!WLIMIT;MP.db.doc('worlds/'+MP.wid).update({limit:v}).then(()=>{WLIMIT=v;hud(1);refresh()}).catch(()=>toast('切り替えられませんでした'));return}S.limit=S.limit===false;tick();save();hud(1);return refresh()}
  if(c==='ok'){S.pending.shift();save();return showNext()}
  if(c==='nat'||c==='gov'){if(S.pending[0]&&S.pending[0].type===(c==='nat'?'nation':'gov')){S.pending.shift();if(c==='nat')S.nation=x;else S.gov=x;toast((c==='nat'?NAT:GOV)[x].n+'に決めました');hud(1);save()}return showNext()}
  if(c==='govch'){if(S.gov===x)return;if(S.res.power<8){toast('政治力が8必要です');return}S.res.power-=8;S.sup=Math.max(0,S.sup-15);S.gov=x;S.laws=S.laws.slice(0,lawMax());toast(GOV[x].n+'に変わりました');save();return refresh()}
