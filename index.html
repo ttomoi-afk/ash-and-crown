@@ -38,6 +38,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8cc8dc;font:15px/1.5 
 .btn.sub{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px #e0d3bd}
 .btn.sm{min-height:40px;padding:0 12px;font-size:14px}
 .btn:focus-visible,.bar button:focus-visible,.rot button:focus-visible,.next:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.next.rdy{background:linear-gradient(#5f8a2a,#3f6a1a)!important}
 .bar{position:fixed;left:0;right:0;bottom:0;padding:8px 10px calc(env(safe-area-inset-bottom) + 10px);display:flex;gap:7px;justify-content:center}
 .bar button{flex:1;max-width:120px;font-size:13px!important;min-height:54px;border:0;border-radius:14px;background:var(--panel);font:800 14px/1.2 'M PLUS Rounded 1c',sans-serif;color:var(--ink);box-shadow:0 3px 10px rgba(40,25,10,.25);cursor:pointer}
 .next{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 78px);border:0;border-radius:16px;background:var(--red);color:#fff;font:800 16px/1.1 'M PLUS Rounded 1c',sans-serif;padding:10px 18px;min-height:56px;box-shadow:0 3px 0 #8e2c1b,0 6px 16px rgba(0,0,0,.3);cursor:pointer;text-align:left}
@@ -118,6 +119,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8cc8dc;font:15px/1.5 
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 @media (prefers-reduced-motion:reduce){.conf{display:none}}
 @media (prefers-reduced-motion:reduce){.sheet,.toast{transition:none}}
+.rounds{margin:6px 0 10px}.rd{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin:5px 0}.rd>span{width:4.6em}.rbar2{flex:1;height:12px;border-radius:6px;background:#8a8f94;overflow:hidden}.rbar2 i{display:block;height:100%;background:#c8452f}
+.mk{display:flex;gap:6px}.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.seg .btn{flex:1;min-width:30%}
+.odds{font-weight:800;padding:6px 10px;border-radius:10px;background:#f3ead6;margin:6px 0}
 </style>
 </head>
 <body>
@@ -135,6 +139,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8cc8dc;font:15px/1.5 
 <div class="bar">
   <button data-act="alloc">人員</button>
   <button data-act="build">建設</button>
+  <button data-act="cmd">命令</button>
   <button data-act="laws">法令</button>
   <button data-act="lords">外交</button>
   <button data-act="goal">目標</button>
@@ -161,7 +166,7 @@ const $=s=>document.querySelector(s);
 const FB_CONFIG={apiKey:"AIzaSyDNu5m8xYrV1Dd4dNbfklseeTUAuhoQQK0",authDomain:"ash-and-crown.firebaseapp.com",projectId:"ash-and-crown",storageBucket:"ash-and-crown.firebasestorage.app",messagingSenderId:"585676207496",appId:"1:585676207496:web:8e2c21789d9c413c89363d"};
 let SAMPLE=0;try{SAMPLE=localStorage.getItem('ashmere-sample')==='1'}catch(e){}
 let WORLD=null;try{if(!SAMPLE)WORLD=JSON.parse(localStorage.getItem('ashmere-world')||'null')}catch(e){}if(WORLD&&!(WORLD.wid&&WORLD.slot>=0&&WORLD.slot<4))WORLD=null;
-const N=48,KEY=WORLD?'ashmere-w-'+WORLD.wid:'ashmere-proto-v5',CDOC=WORLD?'w_'+WORLD.wid:'town5',TR=[3,4,6,8],YEARS=360,DAILY=8,TMAX=8,MYNAME=WORLD?WORLD.town:'アシュメア';
+const N=48,KEY=WORLD?'ashmere-w-'+WORLD.wid:'ashmere-proto-v5',CDOC=WORLD?'w_'+WORLD.wid:'town5',TR=[3,4,6,8,8,8,8],YEARS=360,DAILY=8,TMAX=8,MYNAME=WORLD?WORLD.town:'アシュメア';
 const TOWNS=[{i:28,j:32,col:'#c8452f'},{i:12,j:10,col:'#4a4f5a'},{i:40,j:14,col:'#2f6f9a'},{i:10,j:34,col:'#5f7a2a'}];
 const CT=TOWNS.map(t=>({...t})),MYSLOT=WORLD?WORLD.slot:0,ORDER=[MYSLOT,...[0,1,2,3].filter(x=>x!==MYSLOT)];ORDER.forEach((c,n)=>{TOWNS[n]=CT[c]});const HI=TOWNS[0].i,HJ=TOWNS[0].j,LOC=c=>ORDER.indexOf(c);
 const RBUILD={'武':['house','barracks','field','house','wall','coop','house','barracks','tavern','house','field','market','house','plaza','house','pasture'],'商':['house','market','field','pasture','house','tavern','coop','house','plaza','field','house','market','house','pasture','house','tavern'],'農':['field','house','field','coop','house','pasture','field','house','tavern','coop','house','field','market','house','plaza','house']};
@@ -188,7 +193,15 @@ const BLD={
  tavern:{n:'酒場',d:'毎季節 支持 +3',c:{wood:8,gold:6},l:4},
  barracks:{n:'兵舎',d:'兵の強さ +25%',c:{wood:8,stone:8},l:5},
  wall:{n:'城壁の塔',d:'守りの強さ +50%',c:{stone:18},l:8,max:1},
- harbor:{n:'港',d:'漁師が船を出せる。交易の金貨 ×1.2。他の町と航路が開ける',c:{wood:12,stone:6},l:6,max:1}
+ harbor:{n:'港',d:'漁師が船を出せる。交易の金貨 ×1.2。他の町と航路が開ける',c:{wood:12,stone:6},l:6,max:1},
+ granary:{n:'穀物倉',d:'食料をためられる量 +60',c:{wood:12,stone:6},l:5,e:1},
+ watch:{n:'見張り塔',d:'守りの強さ +25%',c:{wood:6,stone:10},l:5,max:1,e:1},
+ archery:{n:'弓の射場',d:'弓兵の陣形 +25%',c:{wood:12,stone:4},l:5,max:1,e:1},
+ smithy:{n:'鍛冶場',d:'兵の強さ +15%',c:{wood:10,stone:14},l:7,max:1,e:2},
+ academy:{n:'学院',d:'研究 +3/季節。行動力 +1',c:{stone:20,gold:20},l:9,max:1,e:2},
+ stable:{n:'厩舎',d:'騎兵の陣形 +25%',c:{wood:14,stone:6,gold:10},l:6,max:1,e:3},
+ cathedral:{n:'大聖堂',d:'支持 +5/季節・政治力 +2/季節',c:{stone:50,gold:40},l:16,max:1,e:3},
+ monument:{n:'灰の記念碑',d:'政治力 +3/季節。繁栄度 +60',c:{stone:80,gold:80,power:10},l:20,max:1,e:5}
 };
 const LAWS={
  hitax:{n:'重税',d:'交易の金貨 +50%。支持 -4/季節'},
@@ -225,6 +238,20 @@ const HERO={
 const hx=k=>{let v=0;for(const id in (S.heroes||{})){const h=HERO[id];if(h&&h.fx[k])v+=h.fx[k]*(1+.5*(S.heroes[id]-1))}return v};
 const STARS=n=>'★'.repeat(n)+'<span style="opacity:.25">'+'★'.repeat(3-n)+'</span>';
 const TACT={front:{n:'正面突撃',d:'力押し。勝ちやすいが損害も大きい',a:1.15,l:1.3,g:1},night:{n:'夜襲',d:'3割の確率で奇襲が決まり大きく有利',a:1,l:1,g:.9},siege:{n:'包囲',d:'食料6を使う。損害が少なく、奪える量が多い',a:.9,l:.5,g:1.3}};
+const FORM={spear:{n:'槍兵',d:'騎兵に強く、弓兵に弱い',beat:'horse'},bow:{n:'弓兵',d:'槍兵に強い。最初の矢合わせで有利。騎兵に弱い',beat:'spear'},horse:{n:'騎兵',d:'弓兵に強い。最後の追撃で有利。槍兵に弱い',beat:'bow'}};
+const GOAL={plunder:{n:'略奪',d:'食料と金貨を奪う',rel:35},burn:{n:'焼き討ち',d:'相手の畑と倉を焼き、2季節のあいだ生産を落とす。建物は壊れない',rel:45},awe:{n:'威圧',d:'力を見せつける。政治力が大きく増え、仲の下がり方が小さい',rel:20},capture:{n:'人さらい',d:'大勝したときだけ、まれに民を連れ帰れる。仲がとても下がる',rel:55}};
+const TECH={rot:{n:'輪作',b:'農',c:8,fx:{farm:.15},d:'農民の収穫 +15%'},irr:{n:'灌漑',b:'農',c:16,req:'rot',fx:{farm:.2},d:'農民の収穫 +20%'},
+ saw:{n:'製材',b:'工',c:8,fx:{wood:.25},d:'木材 +25%'},mason:{n:'石工術',b:'工',c:12,fx:{stone:.3},d:'石材 +30%'},scaf:{n:'足場組み',b:'工',c:16,req:'saw',fx:{build:.3},d:'建設の速さ +30%'},
+ book:{n:'複式簿記',b:'商',c:10,fx:{trade:.15},d:'交易の金貨 +15%'},bank:{n:'両替商',b:'商',c:20,req:'book',fx:{gold:6},d:'毎季節 金貨 +6'},ship:{n:'造船',b:'商',c:14,fx:{fish:.25},d:'漁 +25%'},
+ pike:{n:'長槍',b:'軍',c:10,fx:{spear:.2},d:'槍兵の陣形 +20%'},lbow:{n:'長弓',b:'軍',c:10,fx:{bow:.2},d:'弓兵の陣形 +20%'},stir:{n:'鐙',b:'軍',c:12,fx:{horse:.2},d:'騎兵の陣形 +20%'},fort:{n:'城塞術',b:'軍',c:18,req:'pike',fx:{def:.25},d:'守りの強さ +25%'},
+ rhet:{n:'弁論術',b:'政',c:12,fx:{power:1},d:'政治力 +1/季節'},lawy:{n:'法学',b:'政',c:16,fx:{law:1},d:'法令の枠 +1'},hist:{n:'灰の歴史学',b:'政',c:24,req:'rhet',fx:{power:2,sup:2},d:'政治力 +2・支持 +2/季節'}};
+const tx=k=>{let v=0;for(const id in (S.tech||{}))if(TECH[id]&&TECH[id].fx[k])v+=TECH[id].fx[k];return v};
+const bo=k=>S.boost===k?.3:0,RNAME={farm:'農民',gather:'開拓',build:'建設',trade:'交易',fish:'漁師'};
+const PBASE={food:1,wood:1.2,stone:1.6};
+const QUESTS=[{t:'橋の修理',d:'川の橋が傷んでいる。木材を届けてほしい',need:{wood:25},rw:{sup:6,gold:12}},{t:'冬の蓄え',d:'寒さに備えて食料を蓄えたい',need:{food:30},rw:{sup:8,power:1}},
+ {t:'祈りの石段',d:'祈りの場の石段を直したい',need:{stone:20},rw:{power:3}},{t:'見張りの給金',d:'見張りの者たちが給金を求めている',need:{gold:20},rw:{sup:4,drill:1}},
+ {t:'港の網',d:'漁師が新しい網を欲しがっている',need:{wood:15,gold:8},rw:{food:30}},{t:'子どもの学び舎',d:'読み書きを教える場所がほしい',need:{wood:12,stone:12},rw:{sup:5,rs:5}},
+ {t:'灰の調査',d:'学者が灰の下を掘る費用を求めている',need:{gold:25,food:10},rw:{power:2,lore:1}}];
 const LORE=['崩れた井戸の底に、焼けた王家の紋章が沈んでいた。王冠は、まだどこかにあるらしい。','古い帳簿の最後の頁。「灰は海から来た。三日で町は眠りについた」','地下室の壁画。海の向こうの塔と、それを見上げる七人の領主。','錆びた鍵に刻まれた文字。「評議会の間は、灰の下に」'];
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -246,7 +273,7 @@ function migrate(r){if(r.v===3){coastify(r.tiles);r.v=4}r.alloc.fish=r.alloc.fis
 const RT=[{n:'岬の町ロズワール',trait:'商',pop:8,troops:2,gold:25,food:20,power:2,wall:0,rel:5,pact:0,dev:2},{n:'北の砦グレンフォード',trait:'武',pop:8,troops:3,gold:15,food:20,power:2,wall:1,rel:0,pact:0,dev:2},
  {n:'灯台の町セルミナ',trait:'商',pop:7,troops:1,gold:30,food:15,power:3,wall:0,rel:10,pact:0,dev:2},{n:'麦の谷オルデン',trait:'農',pop:9,troops:2,gold:10,food:35,power:1,wall:0,rel:5,pact:0,dev:2}];
 const dayNum=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000)};
-let WLIMIT=false;const limitOn=()=>false;
+let WLIMIT=false,WT=null;const TW={};const limitOn=()=>false;
 function tick(){if(!limitOn())return 99;const dn=dayNum();if(!S.tick)S.tick={n:TMAX,d:dn};if(dn>S.tick.d){S.tick.n=Math.min(TMAX,S.tick.n+DAILY*(dn-S.tick.d));S.tick.d=dn}else if(dn<S.tick.d)S.tick.d=dn;return S.tick.n}
 const gachaReady=()=>Date.now()>=(S.gachaAt||0),gachaDays=()=>Math.max(1,Math.ceil(((S.gachaAt||0)-Date.now())/86400000));
 function newGame(){
@@ -272,26 +299,26 @@ function newGame(){
 let S;
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&(r.v===3||r.v===4)&&r.tiles&&r.tiles.length===N*N)S=migrate(r)}catch(e){}
 if(!S)S=newGame();
-const T=(i,j)=>i>=0&&j>=0&&i<N&&j<N?S.tiles[i+j*N]:null;
+const T=(i,j)=>i>=0&&j>=0&&i<N&&j<N?S.tiles[i+j*N]:null;S.tech=S.tech||{};S.rsp=S.rsp||{};S.intel=S.intel||{};S.price=S.price||{...PBASE};if(S.ap==null)S.ap=3;if(S.ready==null)S.ready=-1;
 const cnt=()=>{const c={};for(const t of S.tiles)if(t.b&&t.b.done&&!t.b.o)c[t.b.k]=(c[t.b.k]||0)+1;return c};
-const cap=()=>8+4*(cnt().house||0)+[0,4,8,12][S.era||0]+(gov('socialism')?6:0);
+const cap=()=>8+4*(cnt().house||0)+[0,4,8,12,18,26,36][S.era||0]+(gov('socialism')?6:0);
 const law=k=>S.laws.includes(k);
 const assigned=()=>Object.values(S.alloc).reduce((a,b)=>a+b,0);
 const supM=()=>.7+.6*S.sup/100;
-function strength(){const c=cnt();return S.alloc.army*(1+.25*(c.barracks||0))*(law('draft')?1.3:1)*(S.crown==='me'?1.1:1)*(nat('knight')?1.3:nat('merchant')?.9:1)*(1+hx('str'))}
-const defense=()=>(strength()+2)*(cnt().wall?1.5:1)*(1+.2*(S.era||0))*(1+hx('def'));
+function strength(){const c=cnt();return S.alloc.army*(1+.25*(c.barracks||0))*(law('draft')?1.3:1)*(S.crown==='me'?1.1:1)*(nat('knight')?1.3:nat('merchant')?.9:1)*(1+hx('str'))*(1+.06*(S.drill||0))*(cnt().smithy?1.15:1)}
+const defense=()=>(strength()+2)*(cnt().wall?1.5:1)*(1+.2*(S.era||0))*(1+hx('def')+tx('def'))*(cnt().watch?1.25:1);
 function calc(){const a=S.alloc,se=S.turn%4,c=cnt(),m=supM();
- const boosted=Math.min(a.farm,(c.field||0)*3),fish=c.harbor?(a.fish||0)*2.5*(se===3?.6:1)*m:0;
- const food=(a.farm*2+boosted*2)*SF[se]*m*(law('draft')?.85:1)*(nat('harvest')?1.2:1)*(gov('communism')?1.15:1)*(1+hx('farm'))+(c.coop||0)*3+fish*(1+hx('fish'))+hx('food');
- const g=a.gather*m*(law('clear')?1.5:1)*(nat('harvest')?.9:1)*(gov('communism')?1.15:1);
- const gold=a.trade*2*m*(c.market?1.5:1)*(c.harbor?1.2:1)*(nat('knight')?.9:nat('merchant')?1.3:1)*(gov('communism')?.6:gov('socialism')?.85:1)*(1+hx('trade'))*(law('hitax')?1.5:law('lowtax')?.7:1)+(c.pasture||0)*4+S.rivals.filter(r=>r.pact).length*3+S.rivals.reduce((s,r)=>s+(r.route?(r.trait==='商'?7:5)+(nat('merchant')?2:0):0),0)+hx('gold');
- const power=1+(S.era||0)+(c.plaza||0)*2+(S.crown==='me'?2:0)+(nat('intrigue')?1:0)+hx('power');
+ const brn=S.burn>0?.8:1,boosted=Math.min(a.farm,(c.field||0)*3),fish=c.harbor?(a.fish||0)*2.5*(se===3?.6:1)*m:0;
+ const food=(a.farm*2+boosted*2)*SF[se]*m*(law('draft')?.85:1)*(nat('harvest')?1.2:1)*(gov('communism')?1.15:1)*(1+hx('farm')+tx('farm')+bo('farm'))*brn+(c.coop||0)*3+fish*(1+hx('fish')+tx('fish')+bo('fish'))+hx('food');
+ const g=a.gather*m*brn*(1+bo('gather'))*(law('clear')?1.5:1)*(nat('harvest')?.9:1)*(gov('communism')?1.15:1);
+ const gold=a.trade*2*m*(c.market?1.5:1)*(c.harbor?1.2:1)*(nat('knight')?.9:nat('merchant')?1.3:1)*(gov('communism')?.6:gov('socialism')?.85:1)*(1+hx('trade')+tx('trade')+bo('trade'))*brn*(law('hitax')?1.5:law('lowtax')?.7:1)+(c.pasture||0)*4+S.rivals.filter(r=>r.pact).length*3+S.rivals.reduce((s,r)=>s+(r.route?(r.trait==='商'?7:5)+(nat('merchant')?2:0):0),0)+hx('gold')+tx('gold');
+ const power=1+(S.era||0)+(c.plaza||0)*2+(S.crown==='me'?2:0)+(nat('intrigue')?1:0)+hx('power')+tx('power')+(c.cathedral?2:0)+(c.monument?3:0);
  const eat=S.pop*(se===3?1.3:1)*(law('fest')?1.1:1)*(gov('socialism')?.9:1)+a.army*.5;
  const upkeep=a.army*.5;
- const bp=a.build*2*m*(law('build')?1.4:1)*(1+hx('build'));
- const supD=(50-S.sup)*.1+(c.tavern||0)*3+(law('hitax')?-4:0)+(law('lowtax')?4:0)+(law('fest')?5:0)+(law('build')?-2:0)+(S.crown==='me'?2:0)+(gov('democracy')?3:0)-(gov('monarchy')?1:0)-(nat('intrigue')?1:0)+hx('sup');
- return{food,fish,wood:g*2+hx('wood'),stone:g+hx('stone'),gold,power,eat,upkeep,bp,g,supD}}
-function score(){const c=cnt();return Math.round(S.pop*5+Object.keys(c).reduce((s,k)=>s+(k==='hall'?0:c[k]*8),0)+S.res.gold/5+S.alloc.army*2+(S.era||0)*25)}
+ const bp=a.build*2*m*(law('build')?1.4:1)*(1+hx('build')+tx('build')+bo('build'));
+ const supD=(50-S.sup)*.1+(c.tavern||0)*3+(law('hitax')?-4:0)+(law('lowtax')?4:0)+(law('fest')?5:0)+(law('build')?-2:0)+(S.crown==='me'?2:0)+(gov('democracy')?3:0)-(gov('monarchy')?1:0)-(nat('intrigue')?1:0)+hx('sup')+tx('sup')+(c.cathedral?5:0);
+ return{food,fish,wood:g*2*(1+tx('wood'))+hx('wood'),stone:g*(1+tx('stone'))+hx('stone'),gold,power,eat,upkeep,bp,g,supD}}
+function score(){const c=cnt();return Math.round(S.pop*5+Object.keys(c).reduce((s,k)=>s+(k==='hall'?0:c[k]*8),0)+S.res.gold/5+S.alloc.army*2+(S.era||0)*25+(c.monument?60:0))}
 const rscore=r=>r.human?r.sc||0:Math.round(r.pop*5+(r.dev||0)*8+r.gold/5+r.troops*2);
 const infl=r=>r?r.power+rscore(r)/30:(S.res.power+score()/30)*(nat('intrigue')?1.25:1)*(gov('democracy')?1.15:1);
 function autoAssign(){if(S.preset&&PRE[S.preset]){applyPre(S.preset);return}const f=S.pop-assigned();if(f>0)S.alloc.farm+=f}
@@ -310,7 +337,21 @@ function battle(atk,def,tact){const t=TACT[tact]||TACT.front;let a=atk*t.a*(.85+
  const d=def*(.85+Math.random()*.3),win=a>d;
  lines.push(win?'敵の隊列が崩れ、守りを突破した。':'敵の守りは固く、押し返された。');
  return{win,ratio:a/(d||1),lines,lossM:t.l,lootM:t.g}}
-const rEra=r=>{if(r.human)return r.era||0;const x=rscore(r);return x>=260?3:x>=170?2:x>=90?1:0};
+const rEra=r=>{if(r.human)return r.era||0;const x=rscore(r);return x>=1100?6:x>=800?5:x>=500?4:x>=260?3:x>=170?2:x>=90?1:0};
+const fmul=f=>{const c=cnt();return 1+(f==='bow'?(c.archery?.25:0)+tx('bow'):f==='horse'?(c.stable?.25:0)+tx('horse'):tx('spear'))};
+const aiForm=r=>{const p={'武':['spear','horse','horse'],'商':['bow','bow','spear'],'農':['spear','spear','bow']}[r.trait]||['spear','bow','horse'];return p[(S.turn*7+r.n.length)%3]};
+const defOf=r=>r.human?Math.max(1,r.def||1):(r.troops+1)*(r.wall?1.4:1)*(1+.15*rEra(r));
+const genMul=id=>{const h=HERO[id],lv=(S.heroes||{})[id];return h&&lv?1+.06*h.r+.04*(lv-1)+(h.role==='army'?.1:0):1};
+function battle2(A,af,D,df,tact,o={}){const t=TACT[tact]||TACT.front,se=S.turn%4,rain=se===2&&Math.random()<.35,rounds=[],lines=[],surprise=tact==='night'&&Math.random()<.3;
+ const adv=(x,y)=>FORM[x]&&FORM[x].beat===y?1.35:FORM[y]&&FORM[y].beat===x?.75:1,R=()=>.85+Math.random()*.3;
+ if(o.gen)lines.push(o.gen+'が軍を率いた。');if(rain)lines.push('秋の長雨で弓の弦が湿っている。');if(se===3)lines.push('冬の寒さで、攻め手の足が重い。');
+ const base=A*t.a*(se===3?.85:1)*(o.gm||1),dd=D*(tact==='siege'?.9:1);
+ const RD=[['矢合わせ',f=>f==='bow'?(rain?.8:1.4):1,1],['激突',f=>1,2],['追撃',f=>f==='horse'?1.4:1,1]];let sa=0,sd=0;
+ RD.forEach(([n,fm,w],i)=>{let a=base*fm(af)*R()*(i===1?adv(af,df):1),d=dd*fm(df)*R()*(i===1?adv(df,af):1);if(i===0&&surprise)a*=1.8;
+  rounds.push({n,a:+a.toFixed(2),d:+d.toFixed(2)});sa+=a*w;sd+=d*w;
+  lines.push(`${n}: ${a>d?'攻め手が押した':'守り手が押し返した'}`+(i===0&&surprise?'(夜襲が決まった!)':'')+(i===1&&adv(af,df)>1?'。陣形の相性で攻め手が有利':i===1&&adv(af,df)<1?'。陣形の相性で守り手が有利':''))});
+ const ratio=sa/(sd||1),grade=ratio>=1.5?4:ratio>=1.15?3:ratio>=1?2:ratio>=.7?1:0;
+ return{win:ratio>=1,ratio,grade,gname:['大敗','敗北','辛勝','勝利','大勝'][grade],rounds,lines,lossM:t.l,lootM:t.g}}
 function eraOf(n){return n===0?(S.era||0):rEra(S.rivals[n-1])}
 function rivalHarbor(n){const r=S.rivals[n];if(r.human)return;if(r.harbor||(r.dev||0)<3)return;const k=harborSpot(n+1);if(k<0)return;placeHarbor(k,{k:'harbor',done:1,o:n+1,t0:0});r.harbor=1}
 function rivalGrow(n){if(S.rivals[n].human)return;const r=S.rivals[n],T0=TOWNS[n+1],want=Math.floor(r.dev||0);rivalHarbor(n);let have=S.tiles.filter(t=>t.b&&t.b.o===n+1&&t.b.k!=='hall'&&t.b.k!=='harbor').length,g=0;
@@ -323,11 +364,11 @@ function rivalTurn(rep){const se=S.turn%4;
   r.dev=(r.dev||0)+.6+Math.random()*.6;r.food=Math.max(0,r.food);rivalGrow(S.rivals.indexOf(r));if(r.harbor)r.food+=r.pop*.2;r.rel=clamp(r.rel+(r.pact?2:0)+(r.route?1:0)-Math.sign(r.rel)*.5,-100,100)}
  if(S.turn<3)return;
  for(const r of S.rivals){if(r.human)continue;const ch=r.rel<-20?.35:r.rel<0?.1:0;if(Math.random()>=ch)continue;
-  const b=battle(r.troops*(r.trait==='武'?1.3:1),defense(),'front');
+  const af=aiForm(r),mf=S.dform||'spear',b=battle2(r.troops*(r.trait==='武'?1.3:1)*(1+.15*rEra(r)),af,defense()*fmul(mf),mf,'front'),fl=`敵は${FORM[af].n}、こちらは${FORM[mf].n}の陣形(守りの陣形は「命令」で変えられます)。`;
   if(b.win){const lf=Math.round(S.res.food*.15),lg=Math.round(S.res.gold*.15),lw=Math.round(S.res.wood*.15);S.res.food-=lf;S.res.gold-=lg;S.res.wood-=lw;r.food+=lf;r.gold+=lg;
    const loss=Math.min(S.alloc.army,Math.round(S.alloc.army*.3));S.alloc.army-=loss;S.pop-=loss;S.sup-=5;
-   S.pending.push({type:'battle',march:{from:S.rivals.indexOf(r)+1,to:0,win:true},title:r.n+'の襲撃',lines:['敵兵が町に押し寄せた。',...b.lines,`食料${lf}・金貨${lg}・木材${lw}を奪われた。兵${loss}人を失った。`,'建物は無事だった。'],win:false})}
-  else{r.troops=Math.max(0,r.troops-1);S.res.power+=1;S.pending.push({type:'battle',march:{from:S.rivals.indexOf(r)+1,to:0,win:false},title:r.n+'の襲撃を撃退',lines:['敵兵が町に押し寄せた。','城門の前で兵たちが踏みとどまり、敵は退いた。','守りきった名声で政治力 +1。'],win:true})}
+   S.pending.push({type:'battle',march:{from:S.rivals.indexOf(r)+1,to:0,win:true},title:r.n+'の襲撃',rounds:b.rounds,lines:['敵兵が町に押し寄せた。',fl,...b.lines,`食料${lf}・金貨${lg}・木材${lw}を奪われた。兵${loss}人を失った。`,'建物は無事だった。'],win:false})}
+  else{r.troops=Math.max(0,r.troops-1);S.res.power+=1;S.pending.push({type:'battle',march:{from:S.rivals.indexOf(r)+1,to:0,win:false},title:r.n+'の襲撃を撃退',rounds:b.rounds,lines:['敵兵が町に押し寄せた。',fl,...b.lines,'城門の前で兵たちが踏みとどまり、敵は退いた。','守りきった名声で政治力 +1。'],win:true})}
   r.rel-=5}}
 function tally(adj){const cand=[{n:MYNAME+'(あなた)',me:1,i:infl()},...S.rivals.map((r,k)=>({n:r.n,k,i:infl(r)}))];
  const votes=cand.map(()=>0);votes[0]++;const pick=[];
@@ -354,7 +395,7 @@ const EV=[
  {t:'大漁',need:()=>cnt().harbor&&S.alloc.fish>0,d:'沖に魚の群れが押し寄せ、漁船が網を引ききれないほどだ。',o:[['町じゅうで分け合う',()=>{S.res.food+=12;S.sup+=3;return'食料 +12、支持 +3'}],['塩漬けにして売る',()=>{S.res.gold+=14;return'金貨 +14'}]]},
  {t:'海賊船',need:()=>cnt().harbor,d:'黒い帆の船が入り江の外をうろついている。漁船が怖がって港から出られない。',o:[['兵で追い払う',()=>{const b=battle(strength(),2+S.turn*.25,'front');if(b.win){S.res.gold+=10;S.res.power+=1;return'海賊船は逃げていった。積み荷を奪い返し金貨 +10、政治力 +1'}const l=Math.round(S.res.gold*.2);S.res.gold-=l;return`追い払えず、港の倉が荒らされた。金貨 -${l}`}],['港を閉ざしてやり過ごす',()=>{S.res.food-=6;S.sup-=2;return'漁に出られなかった。食料 -6、支持 -2'}]]},
  {t:'難破船',need:()=>cnt().harbor,d:'嵐のあと、見知らぬ船が浜に打ち上げられていた。',o:[['積み荷を引き上げる',()=>{S.res.wood+=8;if(Math.random()<.5){const l=LORE[S.lore%LORE.length];S.lore++;return'木材 +8。船倉に古い航海日誌があった。|'+l}S.res.gold+=6;return'木材 +8、金貨 +6'}],['生き残りを助ける',()=>{S.pop+=2;S.sup+=2;return'船乗り2人が町に住みついた。人口 +2、支持 +2'}]]}];
-function advance(){const r=calc(),rep=[],se=S.turn%4,c0=cnt();
+function advance(q){const r=calc(),rep=[],se=S.turn%4,c0=cnt();
  const f=r.food-r.eat;S.res.food+=f;S.res.wood+=r.wood;S.res.stone+=r.stone;S.res.gold+=r.gold-r.upkeep;S.res.power+=r.power;
  rep.push(`食料 ${f>=0?'+':''}${pct(f)}(収穫 ${pct(r.food)}${r.fish?'、うち漁 '+pct(r.fish):''}・消費 ${pct(r.eat)})`);rep.push(`木材 +${pct(r.wood)}、石材 +${pct(r.stone)}、金貨 ${r.gold-r.upkeep>=0?'+':''}${pct(r.gold-r.upkeep)}${r.power?'、政治力 +'+r.power:''}`);
  S.clearAcc+=r.g/2;let cl=0;const got={wood:0,stone:0};while(S.clearAcc>=1){S.clearAcc-=1;const k=nearest(wild);if(k<0)break;const t=S.tiles[k];for(const x in GA[t.t].get){S.res[x]+=GA[t.t].get[x];got[x]+=GA[t.t].get[x]}t.t='grass';cl++}
@@ -365,13 +406,39 @@ function advance(){const r=calc(),rep=[],se=S.turn%4,c0=cnt();
  else if(se!==3&&S.sup>=40&&S.pop<cap()){const g=Math.min(cap()-S.pop,(S.sup>=70?2:1)+(nat('harvest')?1:0));S.pop+=g;rep.push(`新しい住民が${g}人やってきた`)}
  else if(S.pop>=cap()&&se!==3)rep.push('家が足りず、住民が増えない');
  if(S.res.gold<0){S.res.gold=0;S.sup-=6;if(S.alloc.army>0){S.alloc.army--;S.pop--;rep.push('給金が払えず、兵が1人去った')}}
- S.sup=clamp(S.sup+r.supD,0,100);const store=40+S.pop*4;if(S.res.food>store){rep.push(`倉庫に入りきらない食料${Math.round(S.res.food-store)}が傷んだ`);S.res.food=store}fixAlloc();autoAssign();
- S.pending.unshift({type:'report',title:`${Math.floor(S.turn/4)+1}年目 ${SEAS[se]}の報告`,lines:rep});
- rivalTurn(rep);S.acted={};S.turn++;
+ S.sup=clamp(S.sup+r.supD,0,100);const store=40+S.pop*4+(cnt().granary||0)*60;if(S.res.food>store){rep.push(`倉庫に入りきらない食料${Math.round(S.res.food-store)}が傷んだ`);S.res.food=store}fixAlloc();autoAssign();
+ seasonExtras(rep);S.pending.unshift({type:'report',title:`${Math.floor(S.turn/4)+1}年目 ${SEAS[se]}の報告`,lines:rep});
+ rivalTurn(rep);S.acted={};S.turn++;S.ap=apMax();S.boost=null;
  if(S.turn%4===0)council();
- if(Math.random()<.6){const ok=EV.map((x,k)=>k).filter(k=>!EV[k].need||EV[k].need()),e=ok[Math.floor(Math.random()*ok.length)];S.pending.push({type:'event',e,r:Math.floor(Math.random()*3)})}
+ if(!q&&Math.random()<.6){const ok=EV.map((x,k)=>k).filter(k=>!EV[k].need||EV[k].need()),e=ok[Math.floor(Math.random()*ok.length)];S.pending.push({type:'event',e,r:Math.floor(Math.random()*3)})}
  for(const k of['wood','stone','gold','power'])S.res[k]=Math.max(0,Math.round(S.res[k]));S.res.food=Math.max(0,Math.round(S.res.food));
  save();seasonLook();hud(1);floatHall(f);showNext()}
+const apMax=()=>3+(E()>=3?1:0)+(cnt().academy?1:0);
+const rpt=()=>1+(cnt().academy?3:0)+Math.floor(E()/2)+((S.heroes||{}).owen?1:0);
+const drillCost=()=>6+4*(S.drill||0);
+const buyP=k=>Math.ceil(10*S.price[k]*1.15),sellP=k=>Math.floor(10*S.price[k]*(cnt().market?.85:.6));
+function ensure(){S.tech=S.tech||{};S.rsp=S.rsp||{};S.intel=S.intel||{};S.price=S.price||{...PBASE};if(S.ap==null)S.ap=3;if(S.ready==null)S.ready=-1}
+function seasonExtras(rep){ensure();
+ if(S.burn>0){S.burn--;rep.push('焼かれた畑と倉の立て直し中(生産 -20%)')}
+ const k=S.rsk;if(k&&TECH[k]&&!S.tech[k]){S.rsp[k]=(S.rsp[k]||0)+rpt();if(S.rsp[k]>=TECH[k].c){S.tech[k]=1;S.rsk=null;rep.push(`研究「${TECH[k].n}」を修めた! ${TECH[k].d}`)}}
+ const nse=(S.turn+1)%4;for(const x in PBASE){const tg=PBASE[x]*(x==='food'?[1,.9,.8,1.5][nse]:1);S.price[x]=clamp(S.price[x]+(tg-S.price[x])*.5+(Math.random()-.5)*.25*PBASE[x],.4*PBASE[x],3*PBASE[x])}
+ if(S.quest&&S.turn+1>=S.quest.due){rep.push(`民の依頼「${QUESTS[S.quest.i].t}」に応えられなかった(支持 -3)`);S.sup-=3;S.quest=null}
+ else if(!S.quest&&Math.random()<.45){const i=Math.floor(Math.random()*QUESTS.length),m=1+E()*.5,need={};for(const x in QUESTS[i].need)need[x]=Math.round(QUESTS[i].need[x]*m);S.quest={i,need,due:S.turn+4};rep.push(`民から依頼が届いた:「${QUESTS[i].t}」(「命令」から応えられます)`)}}
+function questH(){const Q=S.quest;if(!Q)return'<h3>民の依頼</h3><p class="note">いまは依頼はありません。季節が進むと届きます。</p>';const q=QUESTS[Q.i],ok=Object.keys(Q.need).every(x=>S.res[x]>=Q.need[x]);
+ const rw=Object.entries(q.rw).map(([k,v])=>k==='drill'?'兵の訓練度 +1':k==='rs'?`研究 +${v}`:k==='lore'?'灰の記録':k==='sup'?`支持 +${v}`:`${RN[k]} +${v}`).join('、');
+ return`<h3>民の依頼</h3><div class="li"><span class="n">${q.t}<br><small class="note">${q.d}。あと${Math.max(1,Q.due-S.turn)}季節。お礼: ${rw}</small>${costH(Q.need)}</span><button class="btn sm" data-act="quest" ${ok?'':'disabled'}>届ける</button></div>`}
+function researchH(){const rp=rpt(),k0=S.rsk&&TECH[S.rsk]&&!S.tech[S.rsk]?S.rsk:null;
+ return`<h3>研究(毎季節 +${rp})</h3>`+(k0?`<div class="li me"><span class="n">研究中: ${TECH[k0].n}<div class="bar2"><i style="width:${Math.min(100,(S.rsp[k0]||0)/TECH[k0].c*100)}%"></i></div><small class="note">${TECH[k0].d}・あと約${Math.ceil((TECH[k0].c-(S.rsp[k0]||0))/rp)}季節</small></span></div>`:'<p class="note">研究するものを1つ選んでください。行動力は要りません。途中で変えても進み具合は残ります。学院を建てると速くなります。</p>')+
+ `<div class="cards">${Object.keys(TECH).map(k=>{const t=TECH[k],own=S.tech[k],lock=t.req&&!S.tech[t.req];return`<div class="card ${own?'on':''}"><b>${t.b}・${t.n}</b><small>${t.d}</small><small class="note">${own?'習得済み':lock?TECH[t.req].n+'のあと':`研究 ${S.rsp[k]||0}/${t.c}`}</small><button class="btn sm sub" data-act="study:${k}" ${own||lock||k0===k?'disabled':''}>${own?'済み':k0===k?'研究中':'研究する'}</button></div>`}).join('')}</div>`}
+function marketH(){const c=cnt();return`<h3>市場${c.market?'':'(市場がないので売値が安い)'}</h3><p class="note">10個ずつ売り買いします。値段は季節で変わり(食料は冬に高い)、たくさん取引すると動きます。行動力は要りません。</p><div class="list">`+
+ ['food','wood','stone'].map(k=>{const pr=S.price[k]/PBASE[k];return`<div class="li"><span class="n">${ic(k)} ${RN[k]}<br><small class="note">相場 ${pr>1.15?'<b style="color:#b8321f">高い</b>':pr<.87?'<b style="color:#3f7a2a">安い</b>':'ふつう'}(持っている数 ${Math.floor(S.res[k])})</small></span><span class="mk"><button class="btn sm sub" data-act="sell:${k}" ${S.res[k]<10?'disabled':''}>売る<br>金+${sellP(k)}</button><button class="btn sm" data-act="buy:${k}" ${S.res.gold<buyP(k)?'disabled':''}>買う<br>金−${buyP(k)}</button></span></div>`}).join('')+'</div>'}
+function cmdH(){ensure();const c=cnt(),ap=S.ap,mx=apMax(),need=n=>ap<n?'行動力が足りない':'';
+ return X+`<h2>領主の命令</h2><div class="li me"><span class="n">この季節の行動力 <b style="color:#c8452f;letter-spacing:2px">${'●'.repeat(Math.max(0,ap))}${'○'.repeat(Math.max(0,mx-ap))}</b> ${ap}/${mx}<br><small class="note">季節が進むと回復します。学院を建てる・「城下町」になると増えます。</small></span></div>`+
+ `<h3>視察(行動力1)</h3><p class="note">領主が現場を見回ると、その仕事がこの季節だけ +30%。${S.boost?'いま視察中: <b>'+RNAME[S.boost]+'</b>':''}</p><div class="dgrid">${Object.keys(RNAME).map(k=>dbtn('insp:'+k,RNAME[k],'この季節 +30%',S.boost===k?'視察中':S.boost?'1季節に1か所':need(1)||(k==='fish'&&!c.harbor&&'港が必要'))).join('')}</div>`+
+ `<h3>軍と民(行動力1)</h3><div class="dgrid">${dbtn('drill','兵の訓練 金'+drillCost(),`訓練度 ${S.drill||0}/5(1段ごと強さ +6%)`,(S.drill||0)>=5?'最高です':S.acted.drill?'1季節に1回':need(1)||(S.res.gold<drillCost()&&'金貨が足りない'))}${dbtn('feast','祭りを開く 食料10','支持 +8',S.acted.feast?'1季節に1回':need(1)||(S.res.food<10&&'食料が足りない'))}</div>`+
+ `<h3>偵察(行動力1・金貨3)</h3><p class="note">相手の陣形と兵の数が、この季節のあいだ分かります。襲撃の前に。</p><div class="dgrid">${S.rivals.map((r,k)=>{const I=S.intel[k],kn=I&&I.turn===S.turn;return dbtn('scout:'+k,r.n.replace(/^.*の(町|砦|谷)/,''),'陣形を探る',kn?`${FORM[I.form].n}・兵${I.troops}`:need(1)||(S.res.gold<3&&'金貨が足りない'))}).join('')}</div>`+
+ `<h3>守りの陣形</h3><p class="note">攻められたときの並び方。相手の陣形に強いものを選ぶと有利です。</p><div class="dgrid">${Object.keys(FORM).map(k=>dbtn('dform:'+k,FORM[k].n,FORM[k].d,(S.dform||'spear')===k?'いまの陣形':'')).join('')}</div>`+
+ researchH()+marketH()+questH()}
 // ---------- save ----------
 let db=null,uid=null,saveT=0,writing=false,again=false;
 const saveEl=$('#save');saveEl.textContent='この端末に保存';
@@ -383,12 +450,12 @@ async function cloud(){if(!db||!uid)return;if(writing){again=true;return}writing
  const id=await u.id();if(!id)return;const sn=await d.doc('data/users/'+id+'/'+CDOC).get();
  if(sn.exists){const x=sn.data();const r=x&&typeof x.save==='string'?JSON.parse(x.save):null;if(r&&(r.v===3||r.v===4)&&r.tiles&&r.tiles.length===N*N&&r.savedAt>S.savedAt){const sig=x=>x.tiles.map(t=>t.t[0]).join('');const old=sig(S);S=migrate(r);if(sig(S)!==old){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}location.reload();return}seasonLook();hud(1);toast('クラウドの続きから再開しました')}}
  db=d;uid=id;if(WORLD)mpStart(d,id);saveEl.textContent='クラウドに保存済み';cloud()}catch(e){saveEl.textContent='この端末に保存'}})();
-if(SAMPLE){S=newGame();Object.assign(S,{intro:1,turn:4*9+1,era:3,pop:118,sup:86,crown:'me',laws:['fest','build','hitax'],preset:null,lore:4,nation:'merchant',gov:'monarchy',heroes:{garad:1,marco:2,fin:1,hanna:1,dag:2,mei:1},gachaAt:9e15,
+if(SAMPLE){S=newGame();Object.assign(S,{intro:1,turn:4*9+1,era:6,pop:118,sup:86,crown:'me',laws:['fest','build','hitax'],preset:null,lore:4,nation:'merchant',gov:'monarchy',heroes:{garad:1,marco:2,fin:1,hanna:1,dag:2,mei:1},gachaAt:9e15,
  res:{food:260,wood:180,stone:150,gold:420,power:38},alloc:{farm:46,gather:8,build:10,trade:24,army:22,fish:8}});
  S.tiles.forEach((t,k)=>{if(t.t==='ruin')t.t=t.v<.3?'tree':'grass';if(t.t in GA&&ownerAt(k%N,Math.floor(k/N))===0)t.t='grass'});
  placeHarbor(harborSpot(0),{k:'harbor',done:1});
- for(const k of['market','plaza','wall','field','field','house','house','tavern','field','house','coop','house','pasture','barracks','house','field','house','tavern','house','coop','house','pasture','house','field','barracks','house','house','tavern','house','field','house','coop','house','pasture','house','house','field','house','house','tavern','field','house','coop','house','pasture','house','field','house','house','barracks','house','field','house','tavern','house','field','house','coop','house','house']){const tile=reserveTile();if(tile<0)break;S.tiles[tile].b={k,done:1}}
- S.crowns=[7,2,2,1];S.rivals.forEach((r,n)=>{Object.assign(r,{pop:30+n*3,dev:26+n*2,gold:120,troops:9,rel:55,pact:1,route:1,power:20});for(let q=0;q<6;q++)rivalGrow(n)});delete S._fresh}
+ for(const k of['market','plaza','wall','academy','cathedral','monument','smithy','stable','watch','archery','granary','field','field','house','house','tavern','field','house','coop','house','pasture','barracks','house','field','house','tavern','house','coop','house','pasture','house','field','barracks','house','house','tavern','house','field','house','coop','house','pasture','house','house','field','house','house','tavern','field','house','coop','house','pasture','house','field','house','house','barracks','house','field','house','tavern','house','field','house','coop','house','house']){const tile=reserveTile();if(tile<0)break;S.tiles[tile].b={k,done:1}}
+ S.crowns=[7,2,2,1];S.tech={rot:1,irr:1,saw:1,book:1,pike:1,rhet:1};S.drill=3;S.rivals.forEach((r,n)=>{Object.assign(r,{pop:30+n*3,dev:26+n*2,gold:120,troops:9,rel:55,pact:1,route:1,power:20});for(let q=0;q<6;q++)rivalGrow(n)});delete S._fresh}
 // ---------- 3D setup ----------
 const cv=$('#c');
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
@@ -524,6 +591,24 @@ M.wall=()=>{const L=[];const st='#cfc4ad';P(L,box(.9,.03,.9),'#a89c84');P(L,box(
 M.tavern=(r,v)=>{const L=[];const wall='#ecd6b1',tb='#5a3b22';P(L,box(.66,.06,.54),'#a39a88');P(L,box(.6,.44,.48),wall,0,.06,0);P(L,box(.62,.035,.5),tb,0,.27,0);
  for(const[x,z]of[[-.3,-.24],[.3,-.24],[-.3,.24],[.3,.24]])P(L,box(.045,.44,.045),tb,x,.06,z);P(L,box(.14,.22,.02),'#6b4426',-.1,.06,.245);for(const x of[.13])P(L,box(.12,.1,.02),'#e8b85a',x,.32,.245);
  gableRoof(L,.72,.62,.3,.5,'#6f8a3a','#ecd6b1');P(L,box(.2,.02,.02),tb,.25,.42,.3);P(L,box(.12,.1,.015),'#c8452f',.3,.3,.31);P(L,cyl(.06,.06,.12,8),'#8a5d34',.32,.06,.34);return merge(L)};
+M.smithy=()=>{const L=[];P(L,box(.86,.04,.7),'#8f877a');P(L,box(.6,.3,.46),'#b9b0a0',-.08,.04,0);gableRoof(L,.68,.56,.22,.34,'#5d4636','#b9b0a0',-.08,0);P(L,box(.12,.62,.12),'#8a8077',.24,.04,-.14);P(L,box(.14,.04,.14),'#5a524a',.24,.66,-.14);P(L,box(.06,.04,.06),'#ff8a3a',.24,.7,-.14);
+ P(L,box(.16,.12,.1),'#4a4a50',.26,.04,.24);P(L,box(.2,.03,.06),'#5a5a60',.26,.16,.24);P(L,box(.28,.02,.2),'#6b4a2e',-.2,.04,.3);P(L,box(.14,.2,.02),'#4a3220',-.08,.04,.235);return merge(L)};
+M.archery=()=>{const L=[];P(L,box(.9,.03,.9),'#9cc26a');fence(L,.43,'#8a6440');for(const z of[-.25,.05,.35]){P(L,cyl(.012,.012,.3,5),'#5a3a22',.3,0,z);P(L,cyl(.1,.1,.03,12),'#f2e4c4',.3,.32,z,{rz:Math.PI/2});P(L,cyl(.05,.05,.034,12),'#c8452f',.3,.32,z,{rz:Math.PI/2})}
+ P(L,box(.3,.2,.3),'#b98552',-.25,.03,-.25);gableRoof(L,.36,.34,.14,.23,'#6f8a3a','#b98552',-.25,-.25);return merge(L)};
+M.stable=()=>{const L=[];P(L,box(.9,.03,.9),'#b8a873');fence(L,.43,'#7a5634');P(L,box(.7,.26,.32),'#a87443',0,.03,-.22);gableRoof(L,.76,.4,.18,.29,'#8e3a2a','#a87443',0,-.22);for(const x of[-.2,0,.2])P(L,box(.12,.16,.02),'#3a2616',x,.03,-.055);
+ for(const[x,z,c]of[[-.18,.22,'#6b4426'],[.16,.16,'#e8e0d0']]){P(L,box(.22,.1,.08),c,x,.14,z);P(L,box(.06,.14,.06),c,x+.12,.2,z);for(const dx of[-.08,.08])for(const dz of[-.025,.025])P(L,box(.025,.14,.025),c,x+dx,0,z+dz)}return merge(L)};
+M.watch=()=>{const L=[];P(L,box(.6,.04,.6),'#a89c84');for(const[x,z]of[[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]])P(L,box(.05,1,.05),'#6b4a2e',x,.04,z);P(L,box(.5,.04,.5),'#7a5634',0,.78,0);
+ for(const z of[-.24,.24])P(L,box(.5,.12,.02),'#8a6440',0,.82,z);P(L,cone(.38,.3,4),'#8e3a2a',0,1.02,0,{ry:Math.PI/4});P(L,cyl(.01,.01,.3,5),'#5a3a22',0,1.3,0);P(L,box(.1,.07,.01),'#c8452f',.05,1.5,0);return merge(L)};
+M.academy=()=>{const L=[];P(L,box(.92,.06,.8),'#9c9382');P(L,box(.8,.5,.6),'#efe6d4',0,.06,-.04);for(let k=0;k<5;k++)P(L,cyl(.035,.035,.42,8),'#f6f0e4',-.32+k*.16,.06,.33);P(L,box(.84,.06,.14),'#e2d9c6',0,.48,.33);
+ gableRoof(L,.86,.7,.26,.56,'#4f5d73','#efe6d4');P(L,cyl(.13,.13,.1,10),'#efe6d4',0,.78,-.05);P(L,sph(.13,10,6),'#7f9fb8',0,.86,-.05,{s:[1,.8,1]});P(L,box(.14,.2,.02),'#5a3a22',0,.06,.27);return merge(L)};
+M.cathedral=()=>{const L=[];const st='#ece5d6',rf='#4f5d73';P(L,box(.94,.06,.94),'#a89c84');P(L,box(.44,.62,.8),st,0,.06,-.04);P(L,box(.84,.44,.28),st,0,.06,-.12);gableRoof(L,.9,.32,.22,.5,rf,st,0,-.12);
+ P(L,box(.46,.05,.82),'#d8cfbe',0,.66,-.04);P(L,cone(.32,.34,4),rf,0,.7,-.04,{ry:Math.PI/4,s:[1,1,1.7]});
+ for(const x of[-.15,.15]){P(L,box(.18,1.05,.18),st,x,.06,.36);P(L,cone(.14,.42,4),rf,x,1.11,.36,{ry:Math.PI/4});P(L,sph(.025,5,4),'#ffd65a',x,1.54,.36)}
+ P(L,cyl(.08,.08,.02,12),'#7d4cb3',0,.72,.36,{rx:Math.PI/2});P(L,box(.14,.26,.02),'#5a3a22',0,.06,.37);return merge(L)};
+M.granary=()=>{const L=[];P(L,box(.86,.04,.86),'#b8a873');for(const x of[-.2,.2]){P(L,cyl(.17,.17,.5,12),'#d9c49a',x,.04,-.15);P(L,cone(.21,.22,12),'#8e3a2a',x,.54,-.15)}
+ P(L,box(.6,.24,.26),'#b07a45',0,.04,.24);gableRoof(L,.66,.32,.16,.28,'#6b4a2e','#b07a45',0,.24);for(let k=0;k<3;k++)P(L,cyl(.05,.05,.1,8),'#c9a35a',-.24+k*.12,.04,.42);return merge(L)};
+M.monument=()=>{const L=[];P(L,box(.92,.05,.92),'#d9d1bf');P(L,box(.6,.1,.6),'#c6bba4',0,.05,0);P(L,box(.4,.1,.4),'#ddd5c3',0,.15,0);P(L,box(.16,1.2,.16),'#efe9dc',0,.25,0);P(L,box(.19,.06,.19),'#e8c15a',0,.9,0);
+ P(L,cone(.14,.3,4),'#ffd65a',0,1.45,0,{ry:Math.PI/4});for(const[x,z]of[[-.38,-.38],[.38,-.38],[-.38,.38],[.38,.38]]){P(L,cyl(.02,.02,.4,5),'#5a3b22',x,.05,z);P(L,sph(.05,6,4),'#ffd98a',x,.47,z)}return merge(L)};
 const soldGeo=(()=>{const L=[];P(L,cyl(.05,.065,.17,7),'#b8321f');P(L,sph(.045,7,5),'#eec39a',0,.21,0);P(L,cone(.05,.07,7),'#8a9096',0,.24,0);P(L,cyl(.006,.006,.36,4),'#6b4a2e',.07,0,0);P(L,cone(.015,.05,4),'#c9ced2',.07,.36,0);P(L,box(.02,.1,.07),'#6b4a2e',-.06,.06,0);return merge(L)})();
 // season look
 const SEASON_TINT=['#ffffff','#fff8ea','#ffe7c2','#e6eef6'];
@@ -536,10 +621,10 @@ function seasonLook(){const se=S.turn%4;MAT.color.set(SEASON_TINT[se]);
 
 const E=()=>S.era||0;
 let curE=0,curY=.34;const ME=()=>curE;
-const PAVE=['#a8916a','#b49d78','#c5bba9','#d3cbbd'];
-const ROOF=[['#b89a5e','#a98a52'],['#c8452f','#d3643a'],['#b23a28','#bf4a2c'],['#4f5d73','#5a6a84']];
-const WALLC=[['#a87a4f','#9c7049'],['#f2e4c4','#efe0cf'],['#f0e6d4','#eadcc6'],['#e2dacb','#d8cfbe']];
-M.house=(r,v)=>{const e=ME(),L=[],k=v<.5?0:1,wall=WALLC[e][k],rf=ROOF[e][k],tb='#6b4a2e',h=[.3,.4,.62,.7][e];
+const PAVE=['#a8916a','#b49d78','#c5bba9','#d3cbbd','#dcd5c8','#e4ded2','#ece7dd'];
+const ROOF=[['#b89a5e','#a98a52'],['#c8452f','#d3643a'],['#b23a28','#bf4a2c'],['#4f5d73','#5a6a84'],['#3f5f86','#47698f'],['#2a3f73','#35508a'],['#6a2a3a','#7a3346']];
+const WALLC=[['#a87a4f','#9c7049'],['#f2e4c4','#efe0cf'],['#f0e6d4','#eadcc6'],['#e2dacb','#d8cfbe'],['#ece6da','#e4dccd'],['#f2ede3','#ebe4d6'],['#f6f2ea','#efe9de']];
+M.house=(r,v)=>{const EE=ME(),e=Math.min(EE,3),L=[],k=v<.5?0:1,wall=WALLC[EE][k],rf=ROOF[EE][k],tb='#6b4a2e',h=[.3,.4,.62,.7][e];
  P(L,box(.62,.06,.52),e>=2?'#8f877a':'#a39a88');
  if(e>=2){P(L,box(.56,.26,.46),'#b9b0a0',0,.06,0);P(L,box(.6,h-.26,.5),wall,0,.32,0);P(L,box(.62,.03,.52),tb,0,.32,0)}else P(L,box(.56,h,.46),wall,0,.06,0);
  if(e===1||e===2)for(const[x,z]of[[-.28,-.23],[.28,-.23],[-.28,.23],[.28,.23]])P(L,box(.045,e===2?h-.26:h,.045),tb,x*(e===2?1.06:1),e===2?.32:.06,z*(e===2?1.06:1));
@@ -550,8 +635,11 @@ M.house=(r,v)=>{const e=ME(),L=[],k=v<.5?0:1,wall=WALLC[e][k],rf=ROOF[e][k],tb='
  gableRoof(L,.68,.6,e===0?.32:.3,.06+h,rf,wall);if(e===0)P(L,box(.7,.03,.62),'#9c8148',0,.04+h,0);
  if(e>=1)P(L,box(.07,.24,.07),'#8f8577',.16,h+.16,-.12);
  if(e===3){P(L,box(.14,.12,.12),wall,-.12,h+.12,.14);P(L,prism(.16,.08,.14),rf,-.12,h+.24,.14,{ry:Math.PI/2})}
+ if(EE>=4)for(const x of[-.3,.3])P(L,sph(.035,6,4),'#e8c15a',x,h+.36,0);
+ if(EE>=5){P(L,box(.1,.17,.012),'#2a3f73',-.2,h-.2,.262);P(L,box(.1,.025,.014),'#e8c15a',-.2,h-.06,.263)}
+ if(EE>=6){P(L,cyl(.008,.008,.14,4),'#3a3a3a',.2,.18,.27);P(L,box(.05,.06,.05),'#ffd98a',.2,.3,.29)}
  return merge(L)};
-M.hall=()=>{const e=ME(),L=[];
+M.hall=()=>{const EE=ME(),e=Math.min(EE,3),L=[];
  if(e===0){P(L,box(.84,.05,.64),'#8b7d63');P(L,box(.76,.3,.56),'#9c7049',0,.05,0);for(let n=0;n<4;n++)P(L,box(.77,.02,.57),'#7d5634',0,.1+n*.06,0);P(L,box(.14,.2,.02),'#4a3220',0,.05,.285);
   gableRoof(L,.86,.66,.34,.35,'#b89a5e','#9c7049');P(L,cyl(.012,.012,.9,5),'#5a3a22',.38,0,.3);for(let n=0;n<6;n++){const a=n/6*6.28;P(L,ico(.035,0),'#8f979c',.3+Math.cos(a)*.09,.02,-.36+Math.sin(a)*.09)}P(L,cone(.05,.08,5),'#e8833a',.3,.02,-.36);return merge(L)}
  const st=e===3?'#ddd5c6':'#e2d9c6',rf=e===3?'#4f5d73':'#c8452f';
@@ -563,15 +651,20 @@ M.hall=()=>{const e=ME(),L=[];
  P(L,cone(.26,.42,4),rf,tx,th,tz,{ry:Math.PI/4});P(L,cyl(.01,.01,.36,5),'#5a3a22',tx,th+.4,tz);
  if(e===3)for(const[x,z]of[[-.5,.45],[.5,.45],[-.5,-.45]]){P(L,cyl(.13,.14,1,10),'#d4ccbc',x,0,z);P(L,cone(.17,.32,10),rf,x,1,z)}
  if(e>=2)for(const x of[-.2,.1])P(L,box(.04,.18,.01),'#7d4cb3',x,.2,.365*s);
+ if(EE>=4){P(L,cyl(.13,.14,1.1,10),'#e4ddcf',.5,0,-.45);P(L,cone(.17,.34,10),ROOF[EE][0],.5,1.1,-.45);for(const[x,z]of[[-.5,.45],[.5,.45],[-.5,-.45],[.5,-.45]])P(L,sph(.04,6,4),'#ffd65a',x,(x>0&&z<0?1.44:1.32),z)}
+ if(EE>=5){P(L,cyl(.2,.22,.18,12),'#efe9dc',-.08,.74,.05);P(L,sph(.2,12,8),'#e0b84a',-.08,.92,.05,{s:[1,.85,1]});P(L,sph(.04,6,4),'#ffd65a',-.08,1.12,.05);for(const x of[-.34,.22])P(L,box(.09,.3,.012),'#2a3f73',x,.12,.37*s)}
+ if(EE>=6){P(L,cyl(.07,.09,.8,8),'#f2ede4',.26*s,[0,.7,1.1,1.5][e]+.3,-.22*s);P(L,cone(.1,.55,8),ROOF[EE][0],.26*s,[0,.7,1.1,1.5][e]+1.1,-.22*s);P(L,sph(.05,6,4),'#ffd65a',.26*s,[0,.7,1.1,1.5][e]+1.66,-.22*s)}
  return merge(L)};
-const HALLFLAG=e=>e===0?[.38,.82,.3]:[.26*(e===3?1.12:1),[0,.7,1.1,1.5][e]+.68,-.22*(e===3?1.12:1)];
+const HALLFLAG=e=>(e=Math.min(e,3))===0?[.38,.82,.3]:[.26*(e===3?1.12:1),[0,.7,1.1,1.5][e]+.68,-.22*(e===3?1.12:1)];
 M.grass=(r,v)=>{const L=[];const i=tileOfV.i,j=tileOfV.j;
  const ow=ownerAt(i,j);if(ow<0||S.tiles[i+j*N].road){if(S.tiles[i+j*N].road){for(let k=0;k<3;k++)P(L,ico(.03+r()*.02,0),'#9a8f7c',-.35+r()*.7,0,-.35+r()*.7);return merge(L)}for(let k=0;k<6;k++)P(L,cone(.02,.06+r()*.05,4),'#5f9a35',-.4+r()*.8,0,-.4+r()*.8);if(v>.72)for(let k=0;k<6;k++)P(L,sph(.022,5,4),['#fff6c8','#f4b6c2','#ffe066'][k%3],-.38+r()*.76,.03,-.38+r()*.76);return merge(L)}
- const e=eraOf(ow);
- if(e>=2)for(let a=0;a<3;a++)for(let b=0;b<3;b++)P(L,box(.27,.012,.27),shade(PAVE[e],(r()-.5)*.06),-.31+a*.31,0,-.31+b*.31);
+ const EE=eraOf(ow),e=Math.min(EE,3);
+ if(e>=2)for(let a=0;a<3;a++)for(let b=0;b<3;b++)P(L,box(.27,.012,.27),shade(PAVE[EE],(r()-.5)*.06),-.31+a*.31,0,-.31+b*.31);
  else for(let k=0;k<5;k++)P(L,ico(.04+r()*.03,0),'#9a8f7c',-.35+r()*.7,0,-.35+r()*.7);
  const pick=v*10%1;
- if(e>=1&&pick<.25){P(L,cyl(.02,.025,.5,6),'#3a3a3a',.32,0,.32);P(L,box(.07,.08,.07),'#ffd98a',.32,.5,.32);P(L,cone(.06,.05,4),'#3a3a3a',.32,.58,.32,{ry:Math.PI/4})}
+ if(EE>=4&&pick>=.9){if(pick<.95||EE<5){P(L,box(.22,.12,.22),'#c6bba4',0,0,0);P(L,box(.1,.3,.08),'#e4ddcf',0,.12,0);P(L,sph(.05,6,5),'#e4ddcf',0,.46,0);P(L,box(.2,.03,.03),'#e4ddcf',0,.36,0)}
+  else{P(L,cyl(.3,.32,.1,14),'#d9d1bf');P(L,cyl(.26,.26,.02,14),'#6fb0d0',0,.09,0);P(L,cyl(.05,.06,.3,8),'#e4ddcf');P(L,cyl(.12,.1,.04,10),'#d9d1bf',0,.3,0);P(L,sph(.03,6,4),'#bfe6f5',0,.36,0)}}
+ else if(e>=1&&pick<(EE>=6?.4:.25)){P(L,cyl(.02,.025,.5,6),'#3a3a3a',.32,0,.32);P(L,box(.07,.08,.07),'#ffd98a',.32,.5,.32);P(L,cone(.06,.05,4),'#3a3a3a',.32,.58,.32,{ry:Math.PI/4})}
  else if(pick<.45){P(L,cyl(.06,.06,.12,8),'#8a5d34',-.28,0,.3);P(L,cyl(.06,.06,.12,8),'#94653a',-.16,0,.32)}
  else if(e>=2&&pick<.65){P(L,box(.3,.1,.1),'#9a8f7c',0,0,-.3);P(L,ico(.07,1),'#4f8a35',-.08,.12,-.3);P(L,ico(.06,1),'#e0607a',.08,.12,-.3)}
  else if(e>=3&&pick<.8){P(L,box(.3,.04,.1),'#7a5634',.2,.1,0);for(const x of[.08,.32])P(L,box(.03,.1,.08),'#5a3b22',x,0,0)}
@@ -593,14 +686,14 @@ function buildBorders(){for(const m of borders){scene.remove(m);m.geometry&&m.ge
   for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const i=CI+a*R,j=CJ+b*R,tl=T(i,j);if(!tl||tl.t==='water')continue;const x=wx(i)+a*.32,z=wx(j)+b*.32,y=topY(tl),g=new THREE.Group();g.position.set(x,y,z);
    g.add(mesh(merge((()=>{const Q=[];P(Q,cyl(.03,.035,1.6,6),'#4a3220');P(Q,sph(.05,6,5),'#ffd65a',0,1.62,0);P(Q,cyl(.09,.11,.08,8),'#7a7268');return Q})())));
    const f=flag(col);f.scale.set(1.8,1.8,1.8);f.position.set(0,1.38,0);g.add(f);scene.add(g);borders.push(g);bflags.push(f)}}}
-function buildRing(n=0){let ring=rings[n];if(ring){scene.remove(ring);ring.geometry.dispose();rings[n]=null}const e=eraOf(n);ringE[n]=e;if(e===0)return;const R=TR[e],L=[],CI=TOWNS[n].i,CJ=TOWNS[n].j;
- const st=['','#8a6440','#cbbfa6','#d9d0be'][e];
+function buildRing(n=0){let ring=rings[n];if(ring){scene.remove(ring);ring.geometry.dispose();rings[n]=null}const EE=eraOf(n),e=Math.min(EE,3);ringE[n]=EE;if(e===0)return;const R=TR[EE],L=[],CI=TOWNS[n].i,CJ=TOWNS[n].j;
+ const st=['','#8a6440','#cbbfa6','#d9d0be','#e4ddcf','#ece6da','#f2ede4'][EE];
  const seg=(x,y,z,along)=>{const ry=along==='z'?Math.PI/2:0;
   if(e===1){for(let n=0;n<6;n++){const o=-.42+n*.168;const px=along==='x'?x+o:x,pz=along==='z'?z+o:z;P(L,cyl(.035,.04,.4,6),shade(st,(n%2)*.04),px,y,pz);P(L,cone(.04,.08,6),st,px,y+.4,pz)}P(L,box(1,.03,.03),'#6b4a2e',x,y+.25,z,{ry})}
-  else{const h=e===2?.32:.5,th=e===2?.12:.18;P(L,box(1,h,th),st,x,y,z,{ry});for(let n=0;n<4;n++){const o=-.375+n*.25;P(L,box(.12,.08,th),st,along==='x'?x+o:x,y+h,along==='z'?z+o:z,{ry})}if(e===3)P(L,box(1,.02,th+.06),shade(st,-.1),x,y+h-.04,z,{ry})}};
+  else{const h=e===2?.32:EE>=4?.64:.5,th=e===2?.12:.18;P(L,box(1,h,th),st,x,y,z,{ry});for(let n=0;n<4;n++){const o=-.375+n*.25;P(L,box(.12,.08,th),st,along==='x'?x+o:x,y+h,along==='z'?z+o:z,{ry})}if(e===3)P(L,box(1,.02,th+.06),shade(st,-.1),x,y+h-.04,z,{ry});if(EE>=5)P(L,box(1,.025,th+.02),'#e8c15a',x,y+h*.55,z,{ry})}};
  const tower=(x,y,z,big)=>{if(e===1){P(L,cyl(.06,.07,.65,6),'#7a5634',x,y,z);P(L,box(.2,.04,.2),'#6b4a2e',x,y+.5,z);P(L,cone(.14,.14,4),'#b89a5e',x,y+.65,z,{ry:Math.PI/4})}
   else if(e===2){P(L,box(.26,.55,.26),st,x,y,z);for(const[a,b]of[[-.09,-.09],[.09,-.09],[-.09,.09],[.09,.09]])P(L,box(.07,.07,.07),st,x+a,y+.55,z+b)}
-  else{P(L,cyl(.18,.2,big?1:.85,10),st,x,y,z);P(L,cone(.23,.36,10),'#4f5d73',x,y+(big?1:.85),z)}};
+  else{const th=(big?1:.85)*(EE>=4?1.25:1);P(L,cyl(.18,.2,th,10),st,x,y,z);P(L,cone(.23,.36,10),ROOF[EE][0],x,y+th,z);if(EE>=5)P(L,sph(.05,6,4),'#ffd65a',x,y+th+.38,z)}};
  const gate=(x,y,z,along)=>{const o=.42,ax=along==='x';tower(ax?x-o:x,y,ax?z:z-o,1);tower(ax?x+o:x,y,ax?z:z+o,1);
   if(e>=2)P(L,box(ax?.7:.16,.12,ax?.16:.7),st,x,y+(e===2?.4:.6),z);else P(L,box(ax?.8:.05,.05,ax?.05:.8),'#6b4a2e',x,y+.5,z)};
  const yAt=(i,j)=>{const t=T(i,j);return t&&t.t!=='water'&&!t.road?topY(t):null};
@@ -613,7 +706,10 @@ function buildRing(n=0){let ring=rings[n];if(ring){scene.remove(ring);ring.geome
 const ERA=[{n:'集落'},
  {n:'村',req:{pop:10,blds:5,need:['field','house']},cost:{wood:20,stone:10},bonus:'人口の上限 +4、政治力 +1/季節、守り +20%。町を木の柵が囲み、家々が赤い瓦屋根に'},
  {n:'町',req:{pop:18,blds:10,need:['market','plaza']},cost:{wood:40,stone:40,gold:30},bonus:'人口の上限 +8、政治力 +2/季節、守り +40%。石畳と石の城壁、2階建ての家並みに'},
- {n:'城下町',req:{pop:26,blds:16,need:['wall','barracks']},cost:{stone:80,gold:80,power:10},bonus:'人口の上限 +12、政治力 +3/季節、守り +60%。高い城壁と塔、館は城へ'}];
+ {n:'城下町',req:{pop:26,blds:16,need:['wall','barracks']},cost:{stone:80,gold:80,power:10},bonus:'人口の上限 +12、政治力 +3/季節、守り +60%。高い城壁と塔、館は城へ'},
+ {n:'城塞都市',req:{pop:36,blds:26,need:['smithy','academy','watch']},cost:{stone:150,gold:150,power:20},bonus:'人口の上限 +18、政治力 +4/季節、守り +80%。白い城壁が高くなり、屋根に金の飾り、城に4つ目の塔'},
+ {n:'王都',req:{pop:50,blds:38,need:['cathedral','stable','archery']},cost:{stone:240,gold:260,power:35},bonus:'人口の上限 +26、政治力 +5/季節、守り +100%。王家の旗が並び、城に金のドーム、広場に像と噴水'},
+ {n:'大王都',req:{pop:66,blds:52,need:['monument','granary']},cost:{stone:360,gold:420,power:60},bonus:'人口の上限 +36、政治力 +6/季節、守り +120%。灯りのともる大通りと天を突く尖塔。島いちばんの都'}];
 function eraReqs(){const nx=ERA[E()+1];if(!nx)return null;const c=cnt(),b=Object.keys(c).reduce((s,k)=>s+(k==='hall'?0:c[k]),0);
  return[[`人口 ${nx.req.pop}人`,S.pop>=nx.req.pop],[`建物 ${nx.req.blds}棟`,b>=nx.req.blds],...nx.req.need.map(k=>[BLD[k].n,!!c[k]])]}
 const eraReady=()=>{const r=eraReqs();return r&&r.every(x=>x[1])&&Object.keys(ERA[E()+1].cost).every(k=>S.res[k]>=ERA[E()+1].cost[k])};
@@ -933,8 +1029,8 @@ function buildH(){const c=cnt(),r=calc();let cur='<p>建設計画はありませ
  const q=S.queue.length?'<p class="note">次の予定: '+S.queue.map(k=>BLD[k].n).join(' → ')+'</p>':'';
  const full=(S.proj?1:0)+S.queue.length>=3;
  return X+`<h2>建設計画</h2>${eraH()}<h3>建設中</h3>${cur}${q}<h3>計画に加える(最大3つ)</h3><div class="cards">`+Object.keys(BLD).map(k=>{const b=BLD[k],own=c[k]||0,inq=S.queue.filter(x=>x===k).length+(S.proj&&S.proj.k===k?1:0),mx=b.max&&own+inq>=b.max;
-  const nc=k==='harbor'&&!own&&!inq&&harborSpot(0)<0;return`<div class="card"><b>${b.n}${own?` <span class="tag">${own}</span>`:''}</b><small>${b.d}</small>${costH(b.c)}<small>手間 ${b.l}</small><button class="btn sm" data-act="plan:${k}" ${full||mx||nc||!Object.keys(b.c).every(x=>S.res[x]>=b.c[x])?'disabled':''}>${mx?'建設済み':'計画する'}</button></div>`}).join('')+'</div><p class="note">資材は計画した時点で使います。建物は館の近くの空き地に自動で建ちます。</p>'}
-const lawMax=()=>gov('monarchy')?3:2,lawCost=()=>gov('democracy')?3:2;
+  const nc=k==='harbor'&&!own&&!inq&&harborSpot(0)<0,lk=b.e&&E()<b.e;return`<div class="card"><b>${b.n}${own?` <span class="tag">${own}</span>`:''}</b><small>${b.d}</small>${costH(b.c)}<small>手間 ${b.l}</small><button class="btn sm" data-act="plan:${k}" ${lk||full||mx||nc||!Object.keys(b.c).every(x=>S.res[x]>=b.c[x])?'disabled':''}>${lk?`「${ERA[b.e].n}」から`:mx?'建設済み':'計画する'}</button></div>`}).join('')+'</div><p class="note">資材は計画した時点で使います。建物は館の近くの空き地に自動で建ちます。</p>'}
+const lawMax=()=>(gov('monarchy')?3:2)+tx('law'),lawCost=()=>gov('democracy')?3:2;
 function lawsH(){return X+govBox()+`<h2>法令</h2><p>同時に${lawMax()}つまで施行できます。新しく施行するには政治力${lawCost()}が必要です(いま ${S.res.power})。廃止は自由です。</p><div class="cards">`+Object.keys(LAWS).map(k=>{const L=LAWS[k],on=law(k);
   return`<div class="card ${on?'on':''}"><b>${L.n}</b><small>${L.d}</small><button class="btn sm ${on?'sub':''}" data-act="law:${k}" ${!on&&(S.laws.length>=lawMax()||S.res.power<lawCost())?'disabled':''}>${on?'廃止する':'施行する'}</button></div>`}).join('')+'</div>'}
 const relT=v=>v>=35?'<span class="tag g">友好</span>':v<=-20?'<span class="tag r">敵対</span>':'<span class="tag">中立</span>';
@@ -952,7 +1048,7 @@ function lordsH(){const c=cnt(),T0=tally(),toC=4-S.turn%4,crown=S.crown==='me'?'
   <div class="relrow"><span>仲 <b>${Math.round(r.rel)}</b></span>${vote}</div>${relBar(r.rel)}${nr?`<p class="note hint">あと仲 +${nr} で、あなたに投票しそうです。</p>`:''}
   <div class="dgrid">${dbtn('gift:'+k,'贈り物 金8',`仲 +${gf}`,done||(S.res.gold<8&&'金貨が足りない'))}${dbtn('lobby:'+k,`根回し 政${ip}`,'仲 +12',done||(S.res.power<ip&&'政治力が足りない'))}
   ${dbtn('pact:'+k,'交易協定','無料・金貨 +3/季節',r.pact?'結んでいる':done||(!c.market&&'市場が必要')||(r.rel<20&&'仲20以上が必要'))}${dbtn('route:'+k,'航路 金10','金貨 +5/季節・仲 +1',r.route?'開いている':done||(!c.harbor&&'港が必要')||(!r.harbor&&'相手に港がない')||(r.rel<10&&'仲10以上が必要')||(S.res.gold<10&&'金貨が足りない'))}
-  ${dbtn('raidq:'+k,'襲撃','資源を奪う・仲 -35',done||(S.acted.raid&&'1季節に1回まで')||(S.alloc.army<1&&'兵士がいない'))}<button class="btn sm sub dbtn" data-act="goto:${k+1}"><span>見に行く</span><small>町へ移動</small></button></div></div>`}).join('')+
+  ${dbtn('raidq:'+k,'出陣','略奪・焼き討ちなど',done||(S.acted.raid&&'1季節に1回まで')||(S.alloc.army<1&&'兵士がいない'))}<button class="btn sm sub dbtn" data-act="goto:${k+1}"><span>見に行く</span><small>町へ移動</small></button></div></div>`}).join('')+
  '</div><p class="note">襲撃で奪えるのは相手の資源の一部だけで、建物は壊れません。ほかの領主はコンピューターが動かしています。</p>'}
 function heroH(){const own=Object.keys(S.heroes||{}),ready=gachaReady(),left=gachaDays();
  return X+`<h2>英雄の招き</h2><p>町に力を貸してくれる特別な村人を、無料で1人招けます。同じ英雄が来ると力が強くなります(最大3段階)。</p><p class="note">7日に1回、無料で招けます。お金で引く仕組みは入れません。</p>`+
@@ -974,13 +1070,24 @@ async function backend(){if(window.claude&&claude.use){const d=await claude.use(
   return BK={db:{doc:docR,collection:colR},uid:id}}catch(e){return null}}
 const clean=(v,n=16)=>String(v==null?'':v).replace(/[<>&"'`\\]/g,'').slice(0,n);
 function mpStart(d,id){MP={db:d,uid:id,wid:WORLD.wid,seen:new Set(S.mailSeen||[]),n:0};const base='worlds/'+WORLD.wid;
- d.collection(base+'/towns').onSnapshot(sn=>{let n=0;for(const doc of sn.docs){const x=doc.data(),slot=+doc.id;if(!x||!(slot>=0&&slot<4)||slot===MYSLOT)continue;n++;mpApply(LOC(slot),x)}MP.n=n;saveEl.textContent=`仲間の地図(${n+1}人)`;hud(1);if(sheetFn&&!S.pending.length)sheet.innerHTML=sheetFn()},()=>{});
+ d.collection(base+'/towns').onSnapshot(sn=>{let n=0;for(const doc of sn.docs){const x=doc.data(),slot=+doc.id;if(!x||!(slot>=0&&slot<4))continue;TW[slot]={turn:+x.turn||0,ready:x.ready==null?-1:+x.ready,at:+x.at||0};if(slot===MYSLOT)continue;n++;mpApply(LOC(slot),x)}syncTurn();MP.n=n;saveEl.textContent=`仲間の地図(${n+1}人)`;hud(1);if(sheetFn&&!S.pending.length)sheet.innerHTML=sheetFn()},()=>{});
  d.collection(base+'/mail').where('to','==',MYSLOT).onSnapshot(sn=>{let got=0;for(const doc of sn.docs){if(MP.seen.has(doc.id))continue;MP.seen.add(doc.id);got++;try{mpMail(doc.data()||{})}catch(e){}d.collection(base+'/mail').doc(doc.id).delete().catch(()=>{})}
   if(got){S.mailSeen=[...MP.seen].slice(-300);save();hud(1);if(!sheet.classList.contains('open')||!sheetFn||sheetFn===pendH)showNext()}},()=>{});
- d.doc(base).onSnapshot(sn=>{const w=sn.exists?sn.data()||{}:{};WLIMIT=w.limit!==false;MP.owner=w.owner||(w.slots||{})[0]||null;hud(1);if(sheetFn&&!S.pending.length)sheet.innerHTML=sheetFn()},()=>{});
+ d.doc(base).onSnapshot(sn=>{const w=sn.exists?sn.data()||{}:{};WLIMIT=w.limit!==false;MP.owner=w.owner||(w.slots||{})[0]||null;if(typeof w.turn==='number'){WT=w.turn;syncTurn()}else if(sn.exists)d.doc(base).update({turn:S.turn}).catch(()=>{});hud(1);if(sheetFn&&!S.pending.length)sheet.innerHTML=sheetFn()},()=>{});
  mpPub()}
+const active=t=>Date.now()-(t.at||0)<6*60000;
+function readyCount(){if(!WORLD||WT==null)return null;let need=1,ok=(S.turn>WT||S.ready===S.turn&&S.turn>=WT)?1:0;
+ for(const sl in TW){const t=TW[sl];if(+sl===MYSLOT||!active(t))continue;need++;if(t.turn>WT||t.ready===t.turn&&t.turn>=WT)ok++}return{ok,need}}
+let syncing=0;
+function syncTurn(){if(!MP||WT==null||syncing)return;syncing=1;try{
+ if(S.turn===0&&WT>4&&!S.joinedAt){S.turn=WT;S.joinedAt=WT;S.res.gold+=WT;S.res.wood+=WT;S.res.food+=WT;toast('途中から参加しました。季節は仲間と同じです');save()}
+ let n=0;const lag=WT-S.turn;while(S.turn<WT&&n<200){advance(lag>1);n++}
+ if(n>1){const keep=S.pending.filter(p=>p.type!=='report');S.pending=[...S.pending.filter(p=>p.type==='report').slice(-2),...keep.slice(-6)];S.pending.unshift({type:'result',title:`${n}季節が進みました`,lines:['仲間の地図の季節に追いつきました。留守のあいだも民は働いていました。']});save();showNext()}
+ const rc=readyCount();if(rc&&rc.ok>=rc.need&&S.turn>=WT&&MP.lastPush!==WT){MP.lastPush=WT;MP.db.doc('worlds/'+MP.wid).update({turn:WT+1}).catch(()=>{MP.lastPush=null})}
+ }finally{syncing=0}hud(1)}
+setInterval(()=>{if(MP){mpPub();syncTurn()}},30000);
 function mpApply(n,x){const r=S.rivals[n-1];if(!r)return;const was=r.human;
- Object.assign(r,{human:1,n:clean(x.town)||'名もなき町',lord:clean(x.lord,12),trait:NAT[x.nation]?NAT[x.nation].c:'人',pop:+x.pop||0,troops:+x.army||0,gold:+x.gold||0,food:+x.food||0,power:+x.power||0,era:clamp(Math.floor(+x.era||0),0,3),sc:+x.score||0,harbor:x.harbor?1:0,wall:x.wall?1:0,def:+x.def||1,at:+x.at||0});
+ Object.assign(r,{human:1,n:clean(x.town)||'名もなき町',lord:clean(x.lord,12),trait:NAT[x.nation]?NAT[x.nation].c:'人',pop:+x.pop||0,troops:+x.army||0,gold:+x.gold||0,food:+x.food||0,power:+x.power||0,era:clamp(Math.floor(+x.era||0),0,6),dform:FORM[x.dform]?x.dform:'spear',sc:+x.score||0,harbor:x.harbor?1:0,wall:x.wall?1:0,def:+x.def||1,at:+x.at||0});
  if(Array.isArray(x.tl)){const T0=TOWNS[n];for(const t of S.tiles)if(t.b&&t.b.o===n&&t.b.k!=='hall')t.b=null;
   for(const e0 of x.tl.slice(0,400)){const e=Array.isArray(e0)?e0:String(e0).split(',');const k=Math.floor(+e[0]);if(!(k>=0&&k<N*N))continue;const t=S.tiles[k],i=k%N,j=Math.floor(k/N);
    if(Math.max(Math.abs(i-T0.i),Math.abs(j-T0.j))>8||t.t==='water'||t.road||t.b&&t.b.k==='hall')continue;if(e[1]==='grass')t.t='grass';
@@ -989,7 +1096,7 @@ function mpApply(n,x){const r=S.rivals[n-1];if(!r)return;const was=r.human;
 function mpPub(){if(!MP)return;clearTimeout(pubT);pubT=setTimeout(async()=>{if(pubBusy){pubAgain=true;return}pubBusy=true;
  const R=TR[S.era||0],tl=[];for(let j=HJ-R;j<=HJ+R;j++)for(let i=HI-R;i<=HI+R;i++){const t=T(i,j);if(!t||t.b&&t.b.o)continue;const k=i+j*N;
   if(t.b&&t.b.done&&t.b.k!=='hall')tl.push([k,t.t,t.b.k,+(t.b.dir||0).toFixed(3),t.b.wi||0,t.b.wj||0].join(','));else if(t.t==='grass')tl.push(k+',grass')}
- const c=cnt();try{await MP.db.doc('worlds/'+MP.wid+'/towns/'+MYSLOT).set({uid:MP.uid,town:MYNAME,lord:WORLD.lord||'',nation:S.nation||'',era:S.era||0,pop:S.pop,army:S.alloc.army,gold:Math.round(S.res.gold),food:Math.round(S.res.food),power:Math.round(S.res.power),score:score(),harbor:c.harbor?1:0,wall:c.wall?1:0,def:+defense().toFixed(2),turn:S.turn,tl,at:Date.now()})}catch(e){}
+ const c=cnt();try{await MP.db.doc('worlds/'+MP.wid+'/towns/'+MYSLOT).set({uid:MP.uid,town:MYNAME,lord:WORLD.lord||'',nation:S.nation||'',era:S.era||0,pop:S.pop,army:S.alloc.army,gold:Math.round(S.res.gold),food:Math.round(S.res.food),power:Math.round(S.res.power),score:score(),harbor:c.harbor?1:0,wall:c.wall?1:0,def:+defense().toFixed(2),turn:S.turn,ready:S.ready==null?-1:S.ready,dform:S.dform||'spear',tl,at:Date.now()})}catch(e){}
  pubBusy=false;if(pubAgain){pubAgain=false;mpPub()}},2500)}
 function mpSend(n,o){if(!MP){toast('友だちの町につながっていません');return}const to=ORDER[n];
  MP.db.collection('worlds/'+MP.wid+'/mail').doc(to+'_'+Date.now()+'_'+Math.floor(Math.random()*1e6)).set({...o,to,from:MYSLOT,fromTown:MYNAME,at:Date.now()}).catch(()=>toast('届けられませんでした'))}
@@ -998,15 +1105,18 @@ function mpMail(m){const fs=Math.floor(+m.from);if(!(fs>=0&&fs<4)||fs===MYSLOT)r
  else if(m.type==='lobby'){r.rel+=12;S.pending.push({type:'report',title:nm+'の使者',lines:[`${nm}の使者が友好のあいさつに来た。仲 +12`]})}
  else if(m.type==='pact'){r.pact=1;r.rel+=5;S.pending.push({type:'report',title:nm+'と交易協定',lines:[`${nm}から交易協定が届き、結ばれた。金貨 +3/季節`]})}
  else if(m.type==='route'){r.route=1;r.rel+=3;S.pending.push({type:'report',title:nm+'との航路',lines:[`${nm}が航路を開いた。交易船が行き来する`]})}
- else if(m.type==='raid'){const win=!!m.win;r.rel-=35;
+ else if(m.type==='raid'){const win=!!m.win,g=GOAL[m.goal]?m.goal:'plunder',gn=['大敗','敗北','辛勝','勝利','大勝'][clamp(Math.floor(+m.grade||0),0,4)],fm=FORM[m.form]?FORM[m.form].n:'';r.rel-=GOAL[g].rel;
+  const L=[`${nm}の軍勢が${GOAL[g].n}のために攻めてきた(${fm}の陣形)。こちらは${FORM[S.dform||'spear'].n}の陣形で迎え撃った。`];
   if(win){const lg=Math.min(Math.round(S.res.gold),clamp(Math.floor(+m.gold||0),0,500)),lf=Math.min(Math.round(S.res.food),clamp(Math.floor(+m.food||0),0,500));S.res.gold-=lg;S.res.food-=lf;S.sup=Math.max(0,S.sup-4);
-   S.pending.push({type:'battle',march:{from:n,to:0,win:true},title:nm+'の襲撃',lines:[`${nm}の軍勢が攻めてきた。`,'守りを破られた。',`金貨${lg}・食料${lf}を奪われた。建物は無事だった。`],win:false})}
-  else{S.res.power+=1;S.pending.push({type:'battle',march:{from:n,to:0,win:false},title:nm+'の襲撃を撃退',lines:[`${nm}の軍勢が攻めてきた。`,'城門の前で踏みとどまり、追い返した。政治力 +1。'],win:true})}}
+   L.push(`守りを破られた(相手の${gn})。`);if(lg||lf)L.push(`金貨${lg}・食料${lf}を奪われた。`);if(+m.burn>0){S.burn=Math.max(S.burn||0,2);L.push('畑と倉が焼かれ、2季節のあいだ生産が落ちる。')}
+   const pp=clamp(Math.floor(+m.people||0),0,2);if(pp){S.pop=Math.max(3,S.pop-pp);fixAlloc();L.push(`民${pp}人が連れ去られた。`)}L.push('建物は無事だった。');
+   S.pending.push({type:'battle',march:{from:n,to:0,win:true},title:nm+'の襲撃',lines:L,win:false})}
+  else{S.res.power+=1;L.push('城門の前で踏みとどまり、追い返した。政治力 +1。');S.pending.push({type:'battle',march:{from:n,to:0,win:false},title:nm+'の襲撃を撃退',lines:L,win:true})}}
  r.rel=clamp(r.rel,-100,100)}
 function worldH(){if(WORLD){const hs=S.rivals.map((r,k)=>({r,k})).filter(x=>x.r.human);
   return X+`<h2>仲間の地図</h2><div class="li me"><span class="n">合言葉: <b>${clean(WORLD.pass,24)}</b><br><small class="note">あなたは「${MYNAME}」の領主${WORLD.lord?'('+clean(WORLD.lord,12)+')':''}。地図の${['南','北西','北東','西'][MYSLOT]}の町です。</small></span></div>`+
-  `<h3>この地図の領主</h3><div class="list"><div class="li"><span class="n">${MYNAME}(あなた)</span></div>${S.rivals.map((r,k)=>`<div class="li"><span class="n">${r.n}<br><small class="note">${r.human?(r.lord?r.lord+'さん':'友だち')+'・'+(r.at?Math.max(0,Math.round((Date.now()-r.at)/60000))+'分前に更新':''):'空き地。AIの領主が治めています'}</small></span></div>`).join('')}</div>`+
-  `<p class="note">${MP?'つながっています。友だちの町の建物や資源は数秒ごとに届きます。':'まだつながっていません。サインインしているか確認してください。'}季節は各自のペースで進みます。贈り物・根回し・協定・航路・襲撃は相手に届きます。</p><button class="btn sub" data-act="leave" style="width:100%">一人用の町に戻る</button>`}
+  `<h3>この地図の領主</h3><div class="list"><div class="li"><span class="n">${MYNAME}(あなた)</span></div>${S.rivals.map((r,k)=>{const t=TW[ORDER[k+1]];const st=t?(!active(t)?'<span class="tag">不在(待たずに進みます)</span>':t.turn>WT||t.ready===t.turn?'<span class="tag g">準備完了</span>':'<span class="tag">考え中</span>'):'';return`<div class="li"><span class="n">${r.n} ${r.human?st:''}<br><small class="note">${r.human?(r.lord?r.lord+'さん':'友だち')+'・'+(r.at?Math.max(0,Math.round((Date.now()-r.at)/60000))+'分前に更新':''):'空き地。AIの領主が治めています'}</small></span></div>`}).join('')}</div>`+
+  `<p class="note">${MP?'つながっています。友だちの町の建物や資源は数秒ごとに届きます。':'まだつながっていません。サインインしているか確認してください。'}贈り物・根回し・協定・航路・出陣は相手に届きます。</p>${WT!=null?`<div class="li me"><span class="n">いまの季節: ${Math.floor(WT/4)+1}年目 ${SEAS[WT%4]}<br><small class="note">全員が「準備完了」を押すと、全員の季節が同時に進みます。6分以上開いていない人は待ちません。</small></span></div>`:''}${MP&&MP.owner===MP.uid?'<button class="btn sub" data-act="force" style="width:100%;margin-bottom:8px">全員を待たずに季節を進める(地図を作った人だけ)</button>':''}<button class="btn sub" data-act="leave" style="width:100%">一人用の町に戻る</button>`}
  return X+`<h2>友だちと同じ地図で遊ぶ</h2><p>同じ<b>合言葉</b>を入れた人どうしが、同じ地図の別々の町を治めます(最大4人)。空いた町はAIの領主が治めます。</p>
  <label class="fld">合言葉<input id="wPass" maxlength="24" autocomplete="off" placeholder="例: はいのおうかん"></label>
  <label class="fld">あなたの町の名前<input id="wTown" maxlength="10" placeholder="例: アシュメア" value="アシュメア"></label>
@@ -1023,16 +1133,32 @@ async function joinWorld(){const pass=($('#wPass').value||'').trim(),town=clean(
   await ref.set({seed,slots,created:w.created||Date.now(),owner:w.owner||slots[0]||id,limit:w.limit!==false});
   save();localStorage.setItem('ashmere-world',JSON.stringify({wid,seed,slot:+slot,town,lord,pass}));msg('入りました。読み込み直します…');setTimeout(()=>location.reload(),400)}
  catch(e){msg('うまくつながりませんでした('+((e&&e.code)||'error')+')。もう一度試してください。')}}
-let raidK=0;
-function raidH(){const r=S.rivals[raidK];return X+`<h2>${r.n}への襲撃</h2><p>あなたの兵 ${S.alloc.army}人(強さ ${strength().toFixed(1)})。相手の兵は約${r.troops}人${r.wall?'、城壁あり':''}。戦術を選ぶと、兵が自動で戦います。</p><div class="list">`+
- Object.keys(TACT).map(k=>`<div class="li"><span class="n">${TACT[k].n}<br><small class="note">${TACT[k].d}</small></span><button class="btn sm" data-act="raid:${k}" ${k==='siege'&&S.res.food<6?'disabled':''}>出陣</button></div>`).join('')+'</div><p class="note">襲撃すると相手との仲が大きく下がり、支持が少し下がります。</p>'}
-function doRaid(tact){const r=S.rivals[raidK];let lgX=0,lfX=0;if(tact==='siege')S.res.food-=6;
- const b=battle(strength(),r.human?Math.max(1,r.def||1):(r.troops+1)*(r.wall?1.4:1),tact),loss=Math.min(S.alloc.army,Math.round(S.alloc.army*(b.win?.15:.35)*b.lossM));
- S.alloc.army-=loss;S.pop-=loss;r.rel-=35;S.sup-=3;S.acted.raid=1;S.acted[raidK]=1;const lines=[`${TACT[tact].n}で${r.n}へ向かった。`,...b.lines];
- if(b.win){const lk=nat('knight')?1.2:1,lg=Math.round(r.gold*.25*b.lootM*lk),lf=Math.round(r.food*.25*b.lootM*lk);lgX=lg;lfX=lf;r.gold-=lg;r.food-=lf;S.res.gold+=lg;S.res.food+=lf;r.troops=Math.max(0,r.troops-1);S.res.power+=1;lines.push(`金貨${lg}・食料${lf}を奪った。名声で政治力 +1。`)}
+let raidK=0;const RG={goal:'plunder',form:'spear',tact:'front',gen:''};
+function raidH(){ensure();const r=S.rivals[raidK],I=S.intel[raidK],kn=I&&I.turn===S.turn,hs=Object.keys(S.heroes||{});if(RG.gen&&!hs.includes(RG.gen))RG.gen='';
+ let odds='<div class="odds">相手の陣形が分からないので、勝ち目は読めません。偵察すると分かります。</div>';
+ if(kn){const t=TACT[RG.tact],adv=FORM[RG.form].beat===I.form?1.35:FORM[I.form].beat===RG.form?.75:1,ex=strength()*fmul(RG.form)*genMul(RG.gen)*t.a*(S.turn%4===3?.85:1)*(1+.25*adv)/1.25/(defOf(r)*(RG.tact==='siege'?.9:1));
+  odds=`<div class="odds">相手は<b>${FORM[I.form].n}</b>・兵${I.troops}人。見込み: ${ex>=1.4?'<b style="color:#3f7a2a">かなり有利</b>':ex>=1.05?'<b style="color:#3f7a2a">有利</b>':ex>=.9?'<b>五分五分</b>':'<b style="color:#b8321f">不利</b>'}</div>`}
+ const seg=(c,obj,cur)=>`<div class="seg">${Object.keys(obj).map(k=>`<button class="btn sm ${cur===k?'':'sub'}" data-act="${c}:${k}">${obj[k].n}</button>`).join('')}</div>`;
+ return X+`<h2>${r.n}への出陣</h2><p>あなたの兵 ${S.alloc.army}人(強さ ${strength().toFixed(1)}・訓練度 ${S.drill||0})。戦は「矢合わせ → 激突 → 追撃」の3回で決まります。</p>${odds}${kn?'':dbtn('scout:'+raidK,'偵察する(行動力1・金3)','陣形と兵の数を探る',S.ap<1?'行動力が足りない':S.res.gold<3?'金貨が足りない':'')}`+
+ `<h3>戦の目的</h3>${seg('rg',GOAL,RG.goal)}<p class="note">${GOAL[RG.goal].d}。仲 -${GOAL[RG.goal].rel}</p>`+
+ `<h3>陣形</h3>${seg('rf',FORM,RG.form)}<p class="note">${FORM[RG.form].d}。槍は騎に、騎は弓に、弓は槍に強い。</p>`+
+ `<h3>戦術</h3>${seg('rt',TACT,RG.tact)}<p class="note">${TACT[RG.tact].d}</p>`+
+ `<h3>将軍</h3>${hs.length?`<div class="seg"><button class="btn sm ${RG.gen?'sub':''}" data-act="rh:">なし</button>${hs.map(id=>`<button class="btn sm ${RG.gen===id?'':'sub'}" data-act="rh:${id}">${HERO[id].n.replace(/^.*?(?=[ァ-ヶー]+$)/,'')}</button>`).join('')}</div><p class="note">${RG.gen?`${HERO[RG.gen].n}が率いると強さ ×${genMul(RG.gen).toFixed(2)}`:'英雄に軍を率いさせると強くなります(★が多く、兵の英雄ほど強い)'}</p>`:'<p class="note">英雄を招くと将軍にできます。</p>'}`+
+ `<button class="btn" data-act="raid" style="width:100%;margin-top:8px" ${RG.tact==='siege'&&S.res.food<6||S.alloc.army<1?'disabled':''}>出陣する</button><p class="note">建物は壊れません。出陣すると支持が少し下がります。</p>`}
+function doRaid(){const r=S.rivals[raidK],g=RG.goal,tact=RG.tact;if(S.alloc.army<1||S.acted.raid)return;if(tact==='siege'){if(S.res.food<6)return;S.res.food-=6}
+ const df=r.human?(r.dform||'spear'):aiForm(r),hasG=RG.gen&&(S.heroes||{})[RG.gen],b=battle2(strength()*fmul(RG.form),RG.form,defOf(r),df,tact,{gen:hasG?HERO[RG.gen].n:'',gm:hasG?genMul(RG.gen):1});
+ const loss=Math.min(S.alloc.army,Math.round(S.alloc.army*[.5,.35,.25,.15,.08][b.grade]*b.lossM));
+ S.alloc.army-=loss;S.pop-=loss;r.rel-=GOAL[g].rel;S.sup-=3;S.acted.raid=1;S.acted[raidK]=1;if(b.grade===4)S.bigwin=1;
+ const lines=[`${GOAL[g].n}のため、${FORM[RG.form].n}の陣形・${TACT[tact].n}で${r.n}へ向かった。相手は${FORM[df].n}の陣形だった。`,...b.lines,`結果: <b>${b.gname}</b>`],out={type:'raid',win:b.win?1:0,grade:b.grade,goal:g,tact,form:RG.form,gold:0,food:0,burn:0,people:0};
+ if(b.win){const gm=[0,0,.6,1,1.4][b.grade]*(nat('knight')?1.2:1)*b.lootM;
+  if(g==='plunder'||g==='capture'){const k=g==='capture'?.5:1,lg=Math.round(r.gold*.25*gm*k),lf=Math.round(r.food*.25*gm*k);r.gold-=lg;r.food-=lf;S.res.gold+=lg;S.res.food+=lf;out.gold=lg;out.food=lf;lines.push(`金貨${lg}・食料${lf}を奪った。`)}
+  if(g==='burn'){out.burn=2;if(!r.human){r.dev=Math.max(0,(r.dev||0)-2*gm);r.food=Math.round(r.food*.6)}lines.push('畑と倉に火を放った。相手の生産は2季節のあいだ落ちる。')}
+  if(g==='awe'){const pw=1+b.grade,lg=Math.round(r.gold*.08*gm);S.res.power+=pw;r.gold-=lg;S.res.gold+=lg;out.gold=lg;lines.push(`周りの領主が${MYNAME}の力に震えた。政治力 +${pw}、金貨${lg}を差し出させた。`)}
+  if(g==='capture'){if(b.grade===4&&Math.random()<.4){const n=1+(Math.random()<.3?1:0);out.people=n;S.pop+=n;S.alloc.farm+=n;if(!r.human)r.pop=Math.max(3,r.pop-n);lines.push(`捕らえた民${n}人を連れ帰り、町の住民にした。`)}else lines.push('民を連れ帰ることはできなかった(大勝したときだけ、まれに成功します)。')}
+  r.troops=Math.max(0,r.troops-1-(b.grade>=3?1:0));S.res.power+=1;lines.push('名声で政治力 +1。')}
  lines.push(loss?`兵${loss}人を失った。`:'兵は全員無事に戻った。');
- if(r.human)mpSend(raidK+1,{type:'raid',win:b.win?1:0,tact,gold:b.win?lgX:0,food:b.win?lfX:0});
- S.pending.push({type:'battle',march:{from:0,to:raidK+1,win:b.win},title:b.win?'襲撃に勝利':'襲撃は失敗',lines,win:b.win});save();showNext()}
+ if(r.human)mpSend(raidK+1,out);
+ S.pending.push({type:'battle',march:{from:0,to:raidK+1,win:b.win},title:`${r.n}への${GOAL[g].n}: ${b.gname}`,rounds:b.rounds,lines,win:b.win});save();showNext()}
 function tileH(){if(!sel)return'';const[i,j]=sel,tl=T(i,j),k=i+j*N;
  if(tl.b&&tl.b.o){const r=S.rivals[tl.b.o-1];return X+`<h2>${r.n}</h2><p>${tl.b.k==='hall'?'領主の館':BLD[tl.b.k].n}。町の格は「${ERA[eraOf(tl.b.o)].n}」、繁栄度 ${rscore(r)}、兵 約${r.troops}人。</p><button class="btn" data-act="lords">外交を開く</button>`}
  if(tl.road)return X+'<h2>街道</h2><p>町と町を結ぶ道。交易の荷馬車や、出陣した部隊が行き来します。</p>';
@@ -1053,7 +1179,8 @@ function pendH(){const p=S.pending[0];if(!p)return'';
  if(p.type==='event'){const e=EV[p.e],r=S.rivals[p.r];const d=e.r?`${r.n}から使者が来た。手には封をされた書状。`:e.d;
   return`<h2>${e.t}</h2><p>${d}</p><div class="list">`+e.o.map((o,n)=>`<button class="btn ${n?'sub':''}" data-act="ev:${n}" style="width:100%">${o[0]}</button>`).join('')+'</div>'}
  const lines=p.lines.map(l=>{const[a,b]=l.split('|');return`<div>${a}</div>`+(b?`<div class="lore">${b}</div>`:'')}).join('');
- return`<h2>${p.title}</h2><div class="rep">${lines}</div>`+(p.type==='report'?`<h3>来季の見込み</h3>${forecast()}`:'')+`<button class="btn" data-act="ok" style="width:100%">${S.pending.length>1?'次へ':'閉じる'}</button>`}
+ const rb=p.rounds?`<div class="rounds">${p.rounds.map(x=>`<div class="rd"><span>${x.n}</span><div class="rbar2"><i style="width:${Math.round(x.a/((x.a+x.d)||1)*100)}%"></i></div></div>`).join('')}<small class="note">赤が攻め手、灰色が守り手の勢い</small></div>`:'';
+ return`<h2>${p.title}</h2>${rb}<div class="rep">${lines}</div>`+(p.type==='report'?`<h3>来季の見込み</h3>${forecast()}`:'')+`<button class="btn" data-act="ok" style="width:100%">${S.pending.length>1?'次へ':'閉じる'}</button>`}
 function showNext(){const p0=S.pending[0];if(p0&&p0.march&&!p0.marched){p0.marched=1;sheet.classList.remove('open');sheetFn=null;startMarch(p0.march,()=>showNext());return}if(S.pending.length)openSheet(pendH);else{sheet.classList.remove('open');sheetFn=null}hud(1)}
 // ---------- actions ----------
 let resetArm=0;
@@ -1066,8 +1193,10 @@ function act(a){const[c,x,y]=a.split(':');
  if(c==='home'){fly(0);return}
  if(marching)return;
  if(c==='goto'){fly(+x);sheet.classList.remove('open');sheetFn=null;return}if(c==='rotr'){cam.yaw+=Math.PI/2;return}
- if(S.pending.length&&!['ok','ev','nat','gov','goal','advice','world','join','leave','limit','help'].includes(c)){showNext();return}
- if(c==='next'){if(limitOn()){if(tick()<=0){toast('今日の季節はここまで。明日また'+DAILY+'季節進められます');return}S.tick.n--}advance();return}
+ if(S.pending.length&&!['ok','ev','nat','gov','goal','advice','world','join','leave','limit','help','force'].includes(c)){showNext();return}
+ if(c==='next'){if(WORLD){if(!MP||WT==null){toast('仲間の地図につながるのを待っています');return}if(S.turn>WT){toast('ほかの領主が追いつくのを待っています');return}
+   S.ready=S.ready===S.turn?-1:S.turn;save();toast(S.ready===S.turn?'準備完了。全員がそろうと季節が進みます':'準備完了を取り消しました');hud(1);syncTurn();return}
+  advance();return}
  if(c==='limit'){if(WORLD){if(!MP||!MP.uid||MP.owner!==MP.uid){toast('地図を作った人だけが切り替えられます');return}const v=!WLIMIT;MP.db.doc('worlds/'+MP.wid).update({limit:v}).then(()=>{WLIMIT=v;hud(1);refresh()}).catch(()=>toast('切り替えられませんでした'));return}S.limit=S.limit===false;tick();save();hud(1);return refresh()}
  if(c==='ok'){S.pending.shift();save();return showNext()}
  if(c==='nat'||c==='gov'){if(S.pending[0]&&S.pending[0].type===(c==='nat'?'nation':'gov')){S.pending.shift();if(c==='nat')S.nation=x;else S.gov=x;toast((c==='nat'?NAT:GOV)[x].n+'に決めました');hud(1);save()}return showNext()}
@@ -1090,7 +1219,21 @@ function act(a){const[c,x,y]=a.split(':');
  if(c==='pact'){const r=S.rivals[+x];if(r.human)mpSend(+x+1,{type:'pact'});r.pact=1;r.rel+=5;S.acted[+x]=1;toast(r.n+'と交易協定を結びました');save();return refresh()}
  if(c==='route'){const r=S.rivals[+x];if(r.human)mpSend(+x+1,{type:'route'});S.res.gold-=10;r.route=1;r.rel+=3;S.acted[+x]=1;toast(r.n+'への航路を開きました');save();return refresh()}
  if(c==='raidq'){raidK=+x;return openSheet(raidH)}
- if(c==='raid')return doRaid(x);
+ if(c==='raid')return doRaid();
+ if(c==='rg'||c==='rf'||c==='rt'||c==='rh'){RG[{rg:'goal',rf:'form',rt:'tact',rh:'gen'}[c]]=x||'';return refresh()}
+ if(c==='cmd'){sel=null;return openSheet(cmdH)}
+ if(c==='insp'){if(S.ap<1||S.boost)return;S.ap--;S.boost=x;toast(RNAME[x]+'を視察しました(この季節 +30%)');save();return refresh()}
+ if(c==='drill'){const dc=drillCost();if(S.ap<1||S.res.gold<dc||(S.drill||0)>=5||S.acted.drill)return;S.ap--;S.res.gold-=dc;S.drill=(S.drill||0)+1;S.acted.drill=1;toast('兵の訓練度が'+S.drill+'になりました');save();return refresh()}
+ if(c==='feast'){if(S.ap<1||S.res.food<10||S.acted.feast)return;S.ap--;S.res.food-=10;S.sup=clamp(S.sup+8,0,100);S.acted.feast=1;toast('祭りで町がにぎわった(支持 +8)');save();return refresh()}
+ if(c==='dform'){S.dform=x;toast('守りの陣形を'+FORM[x].n+'にしました');save();return refresh()}
+ if(c==='scout'){const r=S.rivals[+x];if(!r||S.ap<1||S.res.gold<3)return;S.ap--;S.res.gold-=3;S.intel[+x]={turn:S.turn,form:r.human?(r.dform||'spear'):aiForm(r),troops:r.troops};toast(`${r.n}は${FORM[S.intel[+x].form].n}の陣形・兵${r.troops}人`);save();return refresh()}
+ if(c==='study'){if(!TECH[x]||S.tech[x])return;S.rsk=x;toast(TECH[x].n+'の研究を始めました');save();return refresh()}
+ if(c==='buy'){const b=buyP(x);if(S.res.gold<b)return;S.res.gold-=b;S.res[x]+=10;S.price[x]=Math.min(3*PBASE[x],S.price[x]*1.07);save();return refresh()}
+ if(c==='sell'){if(S.res[x]<10)return;S.res.gold+=sellP(x);S.res[x]-=10;S.price[x]=Math.max(.4*PBASE[x],S.price[x]*.93);save();return refresh()}
+ if(c==='quest'){const Q=S.quest;if(!Q||!Object.keys(Q.need).every(k=>S.res[k]>=Q.need[k]))return;for(const k in Q.need)S.res[k]-=Q.need[k];const q=QUESTS[Q.i],got=[];
+  for(const[k,v]of Object.entries(q.rw)){if(k==='sup')S.sup=clamp(S.sup+v,0,100);else if(k==='drill')S.drill=Math.min(5,(S.drill||0)+v);else if(k==='rs'){if(S.rsk)S.rsp[S.rsk]=(S.rsp[S.rsk]||0)+v}else if(k==='lore'){got.push('|'+LORE[S.lore%LORE.length]);S.lore++}else S.res[k]+=v}
+  S.quest=null;S.pending.push({type:'result',title:`依頼「${q.t}」に応えた`,lines:['民は領主に深く感謝した。'+(got[0]||'')]});save();return showNext()}
+ if(c==='force'){if(!MP||MP.owner!==MP.uid||WT==null||S.turn<WT)return;MP.db.doc('worlds/'+MP.wid).update({turn:WT+1}).catch(()=>toast('進められませんでした'));return}
  if(c==='help'){sel=null;return openSheet(helpH)}
  if(c==='world'){sel=null;$('#intro').classList.remove('on');return openSheet(worldH)}
  if(c==='join')return joinWorld();
@@ -1115,6 +1258,9 @@ function advisor(){const r=calc(),f=r.food-r.eat,se=S.turn%4,c=cnt(),o=[],toC=4-
   add(toC<=2?78:60,`評議会で負けそう(あと${toC}季節)`,`票読み: あなた ${T0.votes[0]}票、${T0.cand[T0.w].n} ${T0.votes[T0.w]}票。`+(k?`${S.rivals[k.k].n}と仲をあと ${k.n} 上げると、あなたに投票しそうです。`:'政治力をためて影響力を上げましょう。'),'lords','外交を開く')}
  else add(30,'このままなら王冠はあなたのもの',`票読み: あなた ${T0.votes[0]}票。評議会まであと${toC}季節。`,'lords','外交を開く');
  for(const[k,r]of S.rivals.entries())if(r.rel<=-20&&defense()<r.troops*1.4)add(72,`${r.n}の襲撃に備えよう`,`敵対中で、兵は約${r.troops}人。兵士を増やすか、兵舎・城壁を建てましょう。`,'alloc','人員を開く');
+ ensure();if(!S.rsk&&Object.keys(TECH).some(k=>!S.tech[k]))add(58,'研究を選ぼう','「命令」で研究を選ぶと、季節ごとに少しずつ町が強くなります。','cmd','命令を開く');
+ if(S.ap>=2)add(45,`行動力が${S.ap}残っています`,'「命令」で視察・訓練・偵察・祭りができます。季節が進むと使わなかった分は消えます。','cmd','命令を開く');
+ if(S.quest&&Object.keys(S.quest.need).every(k=>S.res[k]>=S.quest.need[k]))add(62,`民の依頼「${QUESTS[S.quest.i].t}」に応えられます`,'お礼がもらえます。','cmd','命令を開く');
  if(S.laws.length<lawMax()&&S.res.power>=lawCost()+3)add(50,'法令を出そう',`政治力が ${S.res.power} あります。町の方針を決める法令を出せます。`,'laws','法令を開く');
  const rt=S.rivals.find(r=>!r.route&&c.harbor&&r.harbor&&r.rel>=10);if(rt&&S.res.gold>=10)add(55,`${rt.n}と航路を開こう`,'金貨10で、季節ごとに金貨と仲が増えます。','lords','外交を開く');
  const pc=S.rivals.find(r=>!r.pact&&c.market&&r.rel>=20);if(pc)add(55,`${pc.n}と交易協定を結ぼう`,'無料で、季節ごとに金貨 +3。','lords','外交を開く');
@@ -1123,7 +1269,7 @@ function advisor(){const r=calc(),f=r.food-r.eat,se=S.turn%4,c=cnt(),o=[],toC=4-
 function adviceH(){const o=advisor();return X+`<h2>参謀の助言</h2><p>いまの${MYNAME}の状態から、次にやるとよいことを選びました。上ほど大事です。</p><div class="list">`+o.slice(0,5).map((x,n)=>`<div class="li ${n?'':'me'}"><span class="n">${x.t}<br><small class="note">${x.d}</small></span><button class="btn sm" data-act="${x.a}">${x.b}</button></div>`).join('')+'</div><button class="btn sub" data-act="goal" style="width:100%">勝利の条件を見る</button>'}
 function goalH(){const cr=S.crowns||[0,0,0,0],yr=Math.min(YEARS,Math.floor(S.turn/4)),T0=tally(),c=cnt();
  const rows=[{n:MYNAME+'(あなた)',c:cr[0],me:1},...S.rivals.map((r,k)=>({n:r.n,c:cr[k+1]}))].sort((a,b)=>b.c-a.c);
- const ms=[['村になる',E()>=1],['町になる',E()>=2],['城下町になる',E()>=3],['港を建てる',!!c.harbor],['航路を開く',S.rivals.some(r=>r.route)],['英雄を3人招く',Object.keys(S.heroes||{}).length>=3],['★3の英雄を招く',Object.keys(S.heroes||{}).some(k=>HERO[k].r===3)],['王冠を1回とる',cr[0]>=1],['王冠を10回とる',cr[0]>=10],['王冠を100回とる',cr[0]>=100],['すべての領主と友好(仲35以上)',S.rivals.every(r=>r.rel>=35)]];
+ const ms=[['村になる',E()>=1],['町になる',E()>=2],['城下町になる',E()>=3],['城塞都市になる',E()>=4],['王都になる',E()>=5],['大王都になる',E()>=6],['研究を5つ修める',Object.keys(S.tech||{}).length>=5],['すべての研究を修める',Object.keys(S.tech||{}).length>=Object.keys(TECH).length],['戦で大勝する',!!S.bigwin],['兵の訓練度を5にする',(S.drill||0)>=5],['港を建てる',!!c.harbor],['航路を開く',S.rivals.some(r=>r.route)],['英雄を3人招く',Object.keys(S.heroes||{}).length>=3],['★3の英雄を招く',Object.keys(S.heroes||{}).some(k=>HERO[k].r===3)],['王冠を1回とる',cr[0]>=1],['王冠を10回とる',cr[0]>=10],['王冠を100回とる',cr[0]>=100],['すべての領主と友好(仲35以上)',S.rivals.every(r=>r.rel>=35)]];
  return X+`<h2>勝利の条件</h2><div class="li me"><span class="n">${YEARS}年のあいだに、王冠を一番多くとった領主が「灰の王」になる<br><small class="note">王冠は毎年の冬の終わりの評議会で決まります。同じ数なら繁栄度が高いほうが勝ち。</small></span></div>`+
  `<h3>時代の進み ${yr}/${YEARS}年</h3><div class="bar2"><i style="width:${yr/YEARS*100}%"></i></div>${S.ending?`<p><b>${S.ending.win===0?'あなたが灰の王になりました!':S.rivals[S.ending.win-1].n+'が灰の王になりました'}</b></p>`:''}`+
  `<h3>王冠の数</h3><div class="list">${rows.map(x=>`<div class="li ${x.me?'me':''}"><span class="n">${x.n}</span><b style="color:#c8901a">${'♛'.repeat(x.c)||'—'}</b></div>`).join('')}</div>`+
@@ -1142,9 +1288,11 @@ function tipText(){const a=advisor();if(!S.pending.length&&a.length)return[a[0].
 let lastH='';
 function hud(force){const r=calc();const d={food:r.food-r.eat,wood:r.wood,stone:r.stone,gold:r.gold-r.upkeep,power:r.power};
  const res=['food','wood','stone','gold','power'].map(k=>`<span class="chip" title="${RN[k]}">${ic(k)}${Math.floor(S.res[k])}<i class="${d[k]<0?'dn':'up'}">${d[k]?sgn(d[k]):''}</i></span>`).join('')+`<span class="chip" title="兵">${ic('army')}${S.alloc.army}</span>`;
- const tp=tipText(),h=res+S.pop+cap()+S.sup+S.turn+tp.join()+tick()+limitOn();if(h===lastH&&!force)return;lastH=h;
+ const tp=tipText(),h=res+S.pop+cap()+S.sup+S.turn+tp.join()+(WORLD?JSON.stringify(readyCount())+WT+S.ready+!!MP:'');if(h===lastH&&!force)return;lastH=h;
  $('#res').innerHTML=res;$('#popc').innerHTML=ic('pop')+`${S.pop}/${cap()}`;$('#supc').innerHTML=ic('sup')+`${Math.round(S.sup)}%`;
- $('#heroB').classList.toggle('hot',gachaReady());$('#cal').textContent=`${S.nation?NAT[S.nation].c+'・':''}${ERA[E()].n}・${Math.floor(S.turn/4)+1}年目 ${SEAS[S.turn%4]}`+(S.crown==='me'?' ・王冠':'');{const tn=tick();$('#nextB').classList.toggle('off',tn<=0);$('#nextB').firstChild.textContent=tn>0?'次の季節へ':'今日はここまで';$('#nextS').textContent=tn>0?`${SEAS[S.turn%4]} → ${SEAS[(S.turn+1)%4]}`+(limitOn()?`・あと${tn}`:''):`明日 +${DAILY}季節`}
+ $('#heroB').classList.toggle('hot',gachaReady());$('#cal').textContent=`${S.nation?NAT[S.nation].c+'・':''}${ERA[E()].n}・${Math.floor(S.turn/4)+1}年目 ${SEAS[S.turn%4]}`+(S.crown==='me'?' ・王冠':'');{const nb=$('#nextB'),ns=$('#nextS');if(WORLD){const rc=readyCount(),me=S.ready===S.turn,wait=!MP||WT==null;nb.classList.toggle('off',wait||S.turn>WT);nb.classList.toggle('rdy',me);
+   nb.firstChild.textContent=wait?'接続中…':S.turn>WT?'追いつき待ち':me?'準備完了 ✓':'準備完了にする';ns.textContent=rc?`そろった ${rc.ok}/${rc.need}人・${SEAS[S.turn%4]}→${SEAS[(S.turn+1)%4]}`:''}
+  else{nb.firstChild.textContent='次の季節へ';ns.textContent=`${SEAS[S.turn%4]} → ${SEAS[(S.turn+1)%4]}`}}
  $('#tip').innerHTML=`${tp[0]}<span>${tp[1]}</span>`}
 let tt=0;function toast(s){const e=$('#toast');e.textContent=s;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1800)}
 // ---------- loop ----------
