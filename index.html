@@ -815,9 +815,9 @@ function seasonLook(){const se=S.turn%4;MAT.color.set(SEASON_TINT[se]);
 const E=()=>S.era||0;
 let curE=0,curY=.34;const ME=()=>curE;
 const PAVE=['#a8916a','#b49d78','#c5bba9','#d3cbbd','#dcd5c8','#e4ded2','#ece7dd'];
-const ROOF=[['#b89a5e','#a98a52'],['#c8452f','#d3643a'],['#b23a28','#bf4a2c'],['#4f5d73','#5a6a84'],['#3f5f86','#47698f'],['#2a3f73','#35508a'],['#6a2a3a','#7a3346']];
+const ROOF=[['#b89a5e','#a98a52'],['#c8452f','#d3643a'],['#b23a28','#bf4a2c'],['#4f5d73','#5a6a84'],['#3f8a76','#4a977f'],['#2b4fa0','#3560b0'],['#8a1f2e','#9c2a38']];
 const WALLC=[['#a87a4f','#9c7049'],['#f2e4c4','#efe0cf'],['#f0e6d4','#eadcc6'],['#e2dacb','#d8cfbe'],['#ece6da','#e4dccd'],['#f2ede3','#ebe4d6'],['#f6f2ea','#efe9de']];
-M.house=(r,v)=>{const EE=ME(),e=Math.min(EE,3),L=[],k=v<.5?0:1,wall=WALLC[EE][k],rf=ROOF[EE][k],tb='#6b4a2e',h=[.3,.4,.62,.7][e];
+M.house=(r,v)=>{const EE=ME(),e=Math.min(EE,3),L=[],k=v<.5?0:1,wall=WALLC[EE][k],rf=ROOF[EE][k],tb='#6b4a2e',h=[.3,.4,.62,.7,.9,1.02,1.14][EE];
  P(L,box(.62,.06,.52),e>=2?'#8f877a':'#a39a88');
  if(e>=2){P(L,box(.56,.26,.46),'#b9b0a0',0,.06,0);P(L,box(.6,h-.26,.5),wall,0,.32,0);P(L,box(.62,.03,.52),tb,0,.32,0)}else P(L,box(.56,h,.46),wall,0,.06,0);
  if(e===1||e===2)for(const[x,z]of[[-.28,-.23],[.28,-.23],[-.28,.23],[.28,.23]])P(L,box(.045,e===2?h-.26:h,.045),tb,x*(e===2?1.06:1),e===2?.32:.06,z*(e===2?1.06:1));
@@ -828,7 +828,8 @@ M.house=(r,v)=>{const EE=ME(),e=Math.min(EE,3),L=[],k=v<.5?0:1,wall=WALLC[EE][k]
  gableRoof(L,.68,.6,e===0?.32:.3,.06+h,rf,wall);if(e===0)P(L,box(.7,.03,.62),'#9c8148',0,.04+h,0);
  if(e>=1)P(L,box(.07,.24,.07),'#8f8577',.16,h+.16,-.12);
  if(e===3){P(L,box(.14,.12,.12),wall,-.12,h+.12,.14);P(L,prism(.16,.08,.14),rf,-.12,h+.24,.14,{ry:Math.PI/2})}
- if(EE>=4)for(const x of[-.3,.3])P(L,sph(.035,6,4),'#e8c15a',x,h+.36,0);
+ if(EE>=4){P(L,box(.63,.03,.53),EE>=6?'#e0b84a':'#b5ab96',0,.62,0);for(const x of[-.15,.15])P(L,box(.1,.1,.02),'#3d5a6b',x,.72,.255);for(const z of[-.12,.12])P(L,box(.02,.1,.1),'#34505e',.305,.72,z);for(const x of[-.3,.3])P(L,sph(.035,6,4),'#e8c15a',x,h+.36,0)}
+ if(EE>=5&&v>.35){P(L,cyl(.09,.09,h+.12,8),wall,.27,0,.22);P(L,cone(.12,.3,8),rf,.27,h+.12,.22);P(L,sph(.025,5,4),'#ffd65a',.27,h+.44,.22)}
  if(EE>=5){P(L,box(.1,.17,.012),'#2a3f73',-.2,h-.2,.262);P(L,box(.1,.025,.014),'#e8c15a',-.2,h-.06,.263)}
  if(EE>=6){P(L,cyl(.008,.008,.14,4),'#3a3a3a',.2,.18,.27);P(L,box(.05,.06,.05),'#ffd98a',.2,.3,.29)}
  return merge(L)};
@@ -850,9 +851,14 @@ M.hall=()=>{const EE=ME(),e=Math.min(EE,3),L=[];
  return merge(L)};
 const HALLFLAG=e=>(e=Math.min(e,3))===0?[.38,.82,.3]:[.26*(e===3?1.12:1),[0,.7,1.1,1.5][e]+.68,-.22*(e===3?1.12:1)];
 M.grass=(r,v)=>{const L=[];const i=tileOfV.i,j=tileOfV.j;
- const ow=ownerAt(i,j);if(ow<0||S.tiles[i+j*N].road){if(S.tiles[i+j*N].road){for(let k=0;k<3;k++)P(L,ico(.03+r()*.02,0),'#9a8f7c',-.35+r()*.7,0,-.35+r()*.7);return merge(L)}for(let k=0;k<6;k++)P(L,cone(.02,.06+r()*.05,4),'#5f9a35',-.4+r()*.8,0,-.4+r()*.8);if(v>.72)for(let k=0;k<6;k++)P(L,sph(.022,5,4),['#fff6c8','#f4b6c2','#ffe066'][k%3],-.38+r()*.76,.03,-.38+r()*.76);return merge(L)}
+ const ow=ownerAt(i,j);if(ow>=0&&S.tiles[i+j*N].road&&eraOf(ow)>=4){const EE=eraOf(ow);for(let a=0;a<4;a++)for(let b=0;b<4;b++)P(L,box(.22,.016,.22),shade(EE>=6?'#8d8a86':'#7f7a72',((a*7+b*3+i+j)%5-2)*.025),-.36+a*.24,0,-.36+b*.24);
+  const lamp=(x,z)=>{P(L,cyl(.018,.024,.62,6),'#2e2e2e',x,0,z);P(L,box(.09,.1,.09),'#fff1b8',x,.62,z);P(L,sph(.075,6,5),'#ffe9a0',x,.67,z,{s:[1,.8,1]});P(L,cone(.07,.06,4),'#2e2e2e',x,.72,z,{ry:Math.PI/4})};
+  if((i+j)%2===0){lamp(-.42,-.42);lamp(.42,.42)}else if(EE>=5){const col=TOWNS[ow].col;for(const[x,z]of[[.42,-.42],[-.42,.42]]){P(L,cyl(.012,.012,.8,5),'#5a3a22',x,0,z);P(L,box(.02,.26,.14),col,x,.5,z+(z>0?-.08:.08));P(L,box(.022,.03,.14),'#e8c15a',x,.37,z+(z>0?-.08:.08))}}
+  return merge(L)}
+ if(ow<0||S.tiles[i+j*N].road){if(S.tiles[i+j*N].road){for(let k=0;k<3;k++)P(L,ico(.03+r()*.02,0),'#9a8f7c',-.35+r()*.7,0,-.35+r()*.7);return merge(L)}for(let k=0;k<6;k++)P(L,cone(.02,.06+r()*.05,4),'#5f9a35',-.4+r()*.8,0,-.4+r()*.8);if(v>.72)for(let k=0;k<6;k++)P(L,sph(.022,5,4),['#fff6c8','#f4b6c2','#ffe066'][k%3],-.38+r()*.76,.03,-.38+r()*.76);return merge(L)}
  const EE=eraOf(ow),e=Math.min(EE,3);
- if(e>=2)for(let a=0;a<3;a++)for(let b=0;b<3;b++)P(L,box(.27,.012,.27),shade(PAVE[EE],(r()-.5)*.06),-.31+a*.31,0,-.31+b*.31);
+ if(EE>=5){for(let a=0;a<2;a++)for(let b=0;b<2;b++)P(L,box(.46,.014,.46),(a+b+i+j)%2?(EE>=6?'#f4efe6':'#ebe4d6'):(EE>=6?'#c9b48a':'#c8beab'),-.235+a*.47,0,-.235+b*.47);if(EE>=6){P(L,box(.96,.016,.03),'#e0b84a',0,0,0);P(L,box(.03,.016,.96),'#e0b84a',0,0,0)}}
+ else if(e>=2)for(let a=0;a<3;a++)for(let b=0;b<3;b++)P(L,box(.27,.012,.27),shade(PAVE[EE],(r()-.5)*.06),-.31+a*.31,0,-.31+b*.31);
  else for(let k=0;k<5;k++)P(L,ico(.04+r()*.03,0),'#9a8f7c',-.35+r()*.7,0,-.35+r()*.7);
  const pick=v*10%1;
  if(EE>=4&&pick>=.9){if(pick<.95||EE<5){P(L,box(.22,.12,.22),'#c6bba4',0,0,0);P(L,box(.1,.3,.08),'#e4ddcf',0,.12,0);P(L,sph(.05,6,5),'#e4ddcf',0,.46,0);P(L,box(.2,.03,.03),'#e4ddcf',0,.36,0)}
@@ -955,7 +961,7 @@ function makeObj(k,tl){const i=k%N,j=Math.floor(k/N),r=rng((tl.v*1e6)|0),y=topY(
  if(b.done&&b.k==='coop')for(let c=0;c<3;c++){const m=mesh(chickGeo);g.add(m);g.userData.anim.push(t=>{const a=t*.6+c*2.1;m.position.set(.12+Math.cos(a)*.2,.03+Math.max(0,Math.sin(t*6+c*3))*.015,.12+Math.sin(a)*.2);m.rotation.y=-a})}
  if(b.done&&b.k==='pasture')for(let c=0;c<2;c++){const m=mesh(sheepGeo);g.add(m);g.userData.anim.push(t=>{const a=t*.2+c*3;m.position.set(Math.cos(a)*.22,.03,Math.sin(a)*.18);m.rotation.y=-a-Math.PI/2})}
  g.add(mesh(geo,true));
- if(b.done&&b.k==='house'&&curE>=1){const h=[.3,.4,.62,.7][curE];addSmoke(g,.16,h+.42,-.12)}
+ if(b.done&&b.k==='house'&&curE>=1){const h=[.3,.4,.62,.7,.9,1.02,1.14][curE];addSmoke(g,.16,h+.42,-.12)}
  g.traverse(o=>o.userData.idx=k);return g}
 const CH=8,NC=N/CH,chunks=new Array(NC*NC).fill(null),skeys=new Array(N*N).fill(null),dirty=new Set();
 const chunkOf=k=>Math.floor((k%N)/CH)+Math.floor(Math.floor(k/N)/CH)*NC;
@@ -1279,9 +1285,10 @@ function mpStart(d,id){MP={db:d,uid:id,wid:WORLD.wid,seen:new Set(S.mailSeen||[]
   if(got){S.mailSeen=[...MP.seen].slice(-300);save();hud(1);if(!sheet.classList.contains('open')||!sheetFn||sheetFn===pendH)showNext()}},()=>{});
  d.doc(base).onSnapshot(sn=>{const w=sn.exists?sn.data()||{}:{};WLIMIT=w.limit!==false;MP.owner=w.owner||(w.slots||{})[0]||null;if(typeof w.turn==='number'){WT=w.turn;syncTurn()}else if(sn.exists)d.doc(base).update({turn:S.turn}).catch(()=>{});hud(1);if(sheetFn&&!S.pending.length)sheet.innerHTML=sheetFn()},()=>{});
  mpPub()}
-const active=t=>Date.now()-(t.at||0)<6*60000;
+const active=t=>Date.now()-(t.at||0)<6*60000,LONGAWAY=24*3600000,longAway=t=>Date.now()-(t.at||0)>=LONGAWAY,tReady=t=>t.turn>WT||t.ready===t.turn&&t.turn>=WT;
+function canForce(){if(!MP||MP.owner!==MP.uid||WT==null||S.turn<WT)return false;const w=Object.keys(TW).filter(sl=>+sl!==MYSLOT&&!tReady(TW[sl]));return w.length>0&&w.every(sl=>longAway(TW[sl]))}
 function readyCount(){if(!WORLD||WT==null)return null;let need=1,ok=(S.turn>WT||S.ready===S.turn&&S.turn>=WT)?1:0;
- for(const sl in TW){const t=TW[sl];if(+sl===MYSLOT||!active(t))continue;need++;if(t.turn>WT||t.ready===t.turn&&t.turn>=WT)ok++}return{ok,need}}
+ for(const sl in TW){const t=TW[sl];if(+sl===MYSLOT)continue;need++;if(tReady(t))ok++}return{ok,need}}
 let syncing=0;
 function syncTurn(){if(!MP||WT==null||syncing)return;syncing=1;try{
  if(S.turn===0&&WT>4&&!S.joinedAt){S.turn=WT;S.joinedAt=WT;S.res.gold+=WT;S.res.wood+=WT;S.res.food+=WT;toast('途中から参加しました。季節は仲間と同じです');save()}
@@ -1320,8 +1327,8 @@ function mpMail(m){const fs=Math.floor(+m.from);if(!(fs>=0&&fs<4)||fs===MYSLOT)r
  r.rel=clamp(r.rel,-100,100)}
 function worldH(){if(WORLD){const hs=S.rivals.map((r,k)=>({r,k})).filter(x=>x.r.human);
   return X+`<h2>仲間の地図</h2><div class="li me"><span class="n">合言葉: <b>${clean(WORLD.pass,24)}</b><br><small class="note">あなたは「${MYNAME}」の領主${WORLD.lord?'('+clean(WORLD.lord,12)+')':''}。地図の${['南','北西','北東','西'][MYSLOT]}の町です。</small></span></div>`+
-  `<h3>この地図の領主</h3><div class="list"><div class="li"><span class="n">${MYNAME}(あなた)</span></div>${S.rivals.map((r,k)=>{const t=TW[ORDER[k+1]];const st=t?(!active(t)?'<span class="tag">不在(待たずに進みます)</span>':t.turn>WT||t.ready===t.turn?'<span class="tag g">準備完了</span>':'<span class="tag">考え中</span>'):'';return`<div class="li"><span class="n">${r.n} ${r.human?st:''}<br><small class="note">${r.human?(r.lord?r.lord+'さん':'友だち')+'・'+(r.at?Math.max(0,Math.round((Date.now()-r.at)/60000))+'分前に更新':''):'空き地。AIの領主が治めています'}</small></span></div>`}).join('')}</div>`+
-  `<p class="note">${MP?'つながっています。友だちの町の建物や資源は数秒ごとに届きます。':'まだつながっていません。サインインしているか確認してください。'}贈り物・根回し・協定・航路・出陣は相手に届きます。</p>${WT!=null?`<div class="li me"><span class="n">いまの季節: ${Math.floor(WT/4)+1}年目 ${SEAS[WT%4]}<br><small class="note">全員が「準備完了」を押すと、全員の季節が同時に進みます。6分以上開いていない人は待ちません。</small></span></div>`:''}${MP&&MP.owner===MP.uid?'<button class="btn sub" data-act="force" style="width:100%;margin-bottom:8px">全員を待たずに季節を進める(地図を作った人だけ)</button>':''}<button class="btn sub" data-act="leave" style="width:100%">一人用の町に戻る</button>`}
+  `<h3>この地図の領主</h3><div class="list"><div class="li"><span class="n">${MYNAME}(あなた)</span></div>${S.rivals.map((r,k)=>{const t=TW[ORDER[k+1]];const st=t?(tReady(t)?'<span class="tag g">準備完了</span>':longAway(t)?'<span class="tag r">1日以上不在</span>':active(t)?'<span class="tag">考え中</span>':'<span class="tag">留守(待っています)</span>'):'';return`<div class="li"><span class="n">${r.n} ${r.human?st:''}<br><small class="note">${r.human?(r.lord?r.lord+'さん':'友だち')+'・'+(r.at?Math.max(0,Math.round((Date.now()-r.at)/60000))+'分前に更新':''):'空き地。AIの領主が治めています'}</small></span></div>`}).join('')}</div>`+
+  `<p class="note">${MP?'つながっています。友だちの町の建物や資源は数秒ごとに届きます。':'まだつながっていません。サインインしているか確認してください。'}贈り物・根回し・協定・航路・出陣は相手に届きます。</p>${WT!=null?`<div class="li me"><span class="n">いまの季節: ${Math.floor(WT/4)+1}年目 ${SEAS[WT%4]}<br><small class="note">ターン制です。この地図の全員が「準備完了」を押すまで、誰も次の季節に進めません。そろった瞬間に全員の季節が同時に進みます。</small></span></div>`:''}${canForce()?'<button class="btn sub" data-act="force" style="width:100%;margin-bottom:8px">1日以上いない人を待たずに進める(地図を作った人だけ)</button>':''}<button class="btn sub" data-act="leave" style="width:100%">一人用の町に戻る</button>`}
  return X+`<h2>友だちと同じ地図で遊ぶ</h2><p>同じ<b>合言葉</b>を入れた人どうしが、同じ地図の別々の町を治めます(最大4人)。空いた町はAIの領主が治めます。</p>
  <label class="fld">合言葉<input id="wPass" maxlength="24" autocomplete="off" placeholder="例: はいのおうかん"></label>
  <label class="fld">あなたの町の名前<input id="wTown" maxlength="10" placeholder="例: アシュメア" value="アシュメア"></label>
@@ -1449,7 +1456,7 @@ function act(a){const[c,x,y]=a.split(':');
  if(c==='quest'){const Q=S.quest;if(!Q||!Object.keys(Q.need).every(k=>S.res[k]>=Q.need[k]))return;for(const k in Q.need)S.res[k]-=Q.need[k];const q=QUESTS[Q.i],got=[];
   for(const[k,v]of Object.entries(q.rw)){if(k==='sup')S.sup=clamp(S.sup+v,0,100);else if(k==='drill')S.drill=Math.min(5,(S.drill||0)+v);else if(k==='rs'){if(S.rsk)S.rsp[S.rsk]=(S.rsp[S.rsk]||0)+v}else if(k==='lore'){got.push('|'+LORE[S.lore%LORE.length]);S.lore++}else S.res[k]+=v}
   S.quest=null;ES(1);S.pending.push({type:'result',title:`依頼「${q.t}」に応えた`,lines:['民は領主に深く感謝した。'+(got[0]||'')]});save();return showNext()}
- if(c==='force'){if(!MP||MP.owner!==MP.uid||WT==null||S.turn<WT)return;MP.db.doc('worlds/'+MP.wid).update({turn:WT+1}).catch(()=>toast('進められませんでした'));return}
+ if(c==='force'){if(!canForce())return;MP.db.doc('worlds/'+MP.wid).update({turn:WT+1}).catch(()=>toast('進められませんでした'));return}
  if(c==='help'){sel=null;return openSheet(helpH)}
  if(c==='world'){sel=null;$('#intro').classList.remove('on');return openSheet(worldH)}
  if(c==='join')return joinWorld();
