@@ -44,6 +44,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8cc8dc;font:15px/1.5 
 .bar button{flex:1;max-width:120px;font-size:13px!important;min-height:54px;border:0;border-radius:14px;background:var(--panel);font:800 14px/1.2 'M PLUS Rounded 1c',sans-serif;color:var(--ink);box-shadow:0 3px 10px rgba(40,25,10,.25);cursor:pointer}
 .next{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 78px);border:0;border-radius:16px;background:var(--red);color:#fff;font:800 16px/1.1 'M PLUS Rounded 1c',sans-serif;padding:10px 18px;min-height:56px;box-shadow:0 3px 0 #8e2c1b,0 6px 16px rgba(0,0,0,.3);cursor:pointer;text-align:left}
 .next small{display:block;font-size:11px;font-weight:700;opacity:.85}
+.menuB{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:10px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,250,240,.96);box-shadow:0 2px 8px rgba(0,0,0,.25);display:grid;place-items:center;z-index:6;cursor:pointer;padding:0}
+.hud .row:first-child{padding-right:50px}
 .rot{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 80px);display:flex;gap:8px}
 .rbar{position:relative;height:10px;border-radius:6px;background:linear-gradient(90deg,#c8452f 0%,#e9b44a 40%,#d9d2c0 50%,#8fc06a 67%,#3f8a3a 100%);margin:6px 0 18px}.rbar i{position:absolute;top:-4px;width:6px;height:18px;margin-left:-3px;background:#2a1d14;border-radius:3px;box-shadow:0 0 0 2px #fff}.rbar b{position:absolute;top:10px;width:1px;height:6px;background:#2a1d14}.rbar b small{position:absolute;top:5px;left:-14px;width:28px;text-align:center;font-size:10px;font-weight:700;color:#6a5a48}
 .li.col{flex-direction:column;align-items:stretch}.relrow{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px}.hint{margin:0 0 6px;color:#3f7a2a!important}.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.dbtn{display:flex;flex-direction:column;align-items:center;line-height:1.2;padding:6px 4px}.dbtn small{font-size:10.5px;font-weight:600;opacity:.85}
@@ -147,6 +149,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#8cc8dc;font:15px/1.5 
   <div class="tip" id="tip" data-act="advice" role="button"></div>
 </div>
 <div class="save" id="save"></div>
+<button class="menuB" data-act="menu" aria-label="メニュー"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 7h16M4 12h16M4 17h16" stroke="#2a1d14" stroke-width="2.4" stroke-linecap="round"/></svg></button>
 <div class="rot"><button data-act="home" aria-label="自分の町へ"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="#2a1d14"/></svg></button><button data-act="rotl" aria-label="左に回す"><svg viewBox="0 0 24 24"><path d="M8 5H4v4M4.5 8.5A8 8 0 1 1 4 13" fill="none" stroke="#2a1d14" stroke-width="2.2" stroke-linecap="round"/></svg></button><button data-act="heroes" id="heroB" aria-label="英雄の招き"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8 6.2 20l1.4-6.4L2.7 9.2l6.5-.7z" fill="#d8a020" stroke="#2a1d14" stroke-width="1.2"/></svg></button><button data-act="rotr" aria-label="右に回す"><svg viewBox="0 0 24 24"><path d="M16 5h4v4M19.5 8.5A8 8 0 1 0 20 13" fill="none" stroke="#2a1d14" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
 <button class="next" data-act="next" id="nextB">次の季節へ<small id="nextS">春 → 夏</small></button>
 <div class="bar">
@@ -938,7 +941,7 @@ let waveT=0,celeT=0,booted=0;
 function eraUp(){const nx=ERA[E()+1];for(const k in nx.cost)S.res[k]-=nx.cost[k];S.era=E()+1;ES(3);
  S.pending.push({type:'result',title:`${MYNAME}は「${nx.n}」になった`,lines:[nx.bonus]});save();
  seasonLook();buildRing(0);waveT=performance.now();celebrate(nx.n);closeSheet()}
-function celebrate(n){const el=$('#cele');el.querySelector('b').textContent=n;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
+function celebrate(n){sfx('fanfare');const el=$('#cele');el.querySelector('b').textContent=n;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
  const cf=$('#conf');cf.innerHTML='';for(let k=0;k<36;k++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.animationDelay=(Math.random()*1.2)+'s';s.style.background=['#ffd65a','#c8452f','#fff6d0','#7d4cb3'][k%4];cf.appendChild(s)}
  celeT=performance.now();cam.dist=24;cam.tx=wx(HI)+.5;cam.tz=wx(HJ)+.5;
  setTimeout(()=>{el.classList.remove('on');cf.innerHTML='';cam.dist=W<H?19:14;showNext()},5200)}
@@ -1403,7 +1406,7 @@ function tileH(){if(!sel)return'';const[i,j]=sel,tl=T(i,j),k=i+j*N;if(tl.fc!=nul
  if(tl.t==='sand')return X+'<h2>砂浜</h2><p>建物は建てられません。</p>';
  const ow=ownerAt(i,j);if(ow===0)return X+'<h2>'+MYNAME+'領の空き地</h2><p>あなたの領地です。建設計画を立てると、館に近い空き地から順に建物が建ちます。町の格が上がると領地も広がります。</p>';if(ow>0)return X+`<h2>${S.rivals[ow-1].n}の領地</h2><p>ほかの領主の土地です。ここには建てられません。</p><button class="btn" data-act="lords">外交を開く</button>`;
  return X+'<h2>空き地</h2><p>まだ誰のものでもない土地。町の格が上がると、あなたの領地に入るかもしれません。</p>'}
-function helpH(){const a=advisor().slice(0,3);return X+`<h2>いまのおすすめ</h2><div class="list">${a.map((x,n)=>`<div class="li ${n?'':'me'}"><span class="n">${x.t}<br><small class="note">${x.d}</small></span><button class="btn sm" data-act="${x.a}">${x.b}</button></div>`).join('')}</div><h2>勝つまでの道のり</h2><p>1. 農民と麦畑で<b>食料を安定</b>させる<br>2. 家を建てて<b>人を増やす</b><br>3. 条件をそろえて<b>村→町→城下町</b>に昇格(建設から)<br>4. 贈り物・協定・航路で<b>仲間をつくる</b><br>5. 毎年の評議会で<b>王冠</b>をとる。${YEARS}年で一番多くとれば勝ち</p><button class="btn sub" data-act="goal" style="width:100%">勝利の条件と目標を見る</button><h2>1日の上限</h2><h2>遊び方</h2><p>あなたは方針を決める領主です。木を切ったり家を建てたりは、民が自動で行います。</p><p>・<b>人員</b>: 民を農民・開拓・建設・交易・兵士に配分。おまかせの型も選べます。<br>・<b>建設</b>: 次に建てる物を最大3つまで予約。<br>・<b>法令</b>: 町の方針を2つまで。効果と代償があります。<br>・住民をタップすると、名前や性格、ひとことが見られます。<br>・<b>国のかたち</b>: 始めに国の属性(武勇・交易・豊穣・謀略)と政体(君主制・民主制・共産制・社会主義)を選びます。政体は「法令」で変えられます。<br>・<b>英雄の招き</b>: 左下の★から、特別な村人を無料で招けます(7日に1回)。<br>・<b>港</b>: 港を建てると漁師が船で魚を取ります(冬も取れる)。外交で航路を開くと交易船が行き来します。<br>・<b>外交</b>: 3人の領主と贈り物・交易協定・航路・襲撃。<br>・<b>次の季節へ</b>: 時が進み、収穫や出来事が起こります。<br>・毎年冬の終わりに<b>王冠の評議会</b>。政治力をためて仲間を増やしましょう。</p><p class="note">季節は「次の季節へ」で進めます。1日に進められるのは${DAILY}季節(2年)までです。毎日0時に戻ります。友だちと遊ぶときも全員同じ条件なので、誰かだけが先に進みすぎることはありません。2本指で拡大・回転、指でなぞって移動できます。</p><button class="btn" data-act="world" style="width:100%;margin-bottom:8px">${WORLD?'仲間の地図(合言葉)':'友だちと遊ぶ(合言葉)'}</button><button class="btn sub" data-act="sample" style="width:100%;margin-bottom:8px">完成した町の見本を見る</button><button class="btn sub" data-act="reset">最初からやり直す</button>`}
+function helpH(){const a=advisor().slice(0,3);return X+`<h2>いまのおすすめ</h2><div class="list">${a.map((x,n)=>`<div class="li ${n?'':'me'}"><span class="n">${x.t}<br><small class="note">${x.d}</small></span><button class="btn sm" data-act="${x.a}">${x.b}</button></div>`).join('')}</div><h2>勝つまでの道のり</h2><p>1. 農民と麦畑で<b>食料を安定</b>させる<br>2. 家を建てて<b>人を増やす</b><br>3. 条件をそろえて<b>村→町→城下町</b>に昇格(建設から)<br>4. 贈り物・協定・航路で<b>仲間をつくる</b><br>5. 毎年の評議会で<b>王冠</b>をとる。${YEARS}年で一番多くとれば勝ち</p><button class="btn sub" data-act="goal" style="width:100%">勝利の条件と目標を見る</button><h2>遊び方</h2><p>あなたは方針を決める領主です。木を切ったり家を建てたりは、民が自動で行います。</p><p>・<b>人員</b>: 民を農民・開拓・建設・交易・兵士に配分。おまかせの型も選べます。<br>・<b>建設</b>: 次に建てる物を最大3つまで予約。<br>・<b>法令</b>: 町の方針を2つまで。効果と代償があります。<br>・住民をタップすると、名前や性格、ひとことが見られます。<br>・<b>国のかたち</b>: 始めに国の属性(武勇・交易・豊穣・謀略)と政体(君主制・民主制・共産制・社会主義)を選びます。政体は「法令」で変えられます。<br>・<b>英雄の招き</b>: 左下の★から、特別な村人を無料で招けます(7日に1回)。<br>・<b>港</b>: 港を建てると漁師が船で魚を取ります(冬も取れる)。外交で航路を開くと交易船が行き来します。<br>・<b>外交</b>: 3人の領主と贈り物・交易協定・航路・襲撃。<br>・<b>次の季節へ</b>: 時が進み、収穫や出来事が起こります。<br>・毎年冬の終わりに<b>王冠の評議会</b>。政治力をためて仲間を増やしましょう。</p><p class="note">季節は「次の季節へ」で進めます。1日に進められるのは${DAILY}季節(2年)までです。毎日0時に戻ります。友だちと遊ぶときも全員同じ条件なので、誰かだけが先に進みすぎることはありません。2本指で拡大・回転、指でなぞって移動できます。</p><button class="btn" data-act="world" style="width:100%;margin-bottom:8px">${WORLD?'仲間の地図(合言葉)':'友だちと遊ぶ(合言葉)'}</button><button class="btn sub" data-act="sample" style="width:100%;margin-bottom:8px">完成した町の見本を見る</button><button class="btn sub" data-act="reset">最初からやり直す</button>`}
 // pending modals (report, event, battle, council)
 function choiceCards(obj,act,cur){return'<div class="cards">'+Object.keys(obj).map(k=>{const o=obj[k];return`<div class="card ${cur===k?'on':''}">${o.c?`<span class="crest" style="--c:${o.col}">${o.c}</span>`:''}<b>${o.n}</b><small>${o.t}</small><small class="up">○ ${o.d}</small><small class="dn">△ ${o.m}</small><button class="btn sm" data-act="${act}:${k}">${cur===k?'いまの体制':'これにする'}</button></div>`}).join('')+'</div>'}
 function govBox(){if(!S.gov)return'';const g=GOV[S.gov],n=NAT[S.nation];return`<h2>国のかたち</h2><div class="li me"><span class="n">${n?`<span class="crest sm" style="--c:${n.col}">${n.c}</span>${n.n}・`:''}${g.n}<br><small class="note">${n?n.d+'。':''}${g.d}。</small></span></div><details><summary class="note">政体を変える(政治力8・支持 -15)</summary>${choiceCards(GOV,'govch',S.gov)}</details>`}
@@ -1416,10 +1419,81 @@ function pendH(){const p=S.pending[0];if(!p)return'';
  const lines=p.lines.map(l=>{const[a,b]=l.split('|');return`<div>${a}</div>`+(b?`<div class="lore">${b}</div>`:'')}).join('');
  const rb=p.rounds?`<div class="rounds">${p.rounds.map(x=>`<div class="rd"><span>${x.n}</span><div class="rbar2"><i style="width:${Math.round(x.a/((x.a+x.d)||1)*100)}%"></i></div></div>`).join('')}<small class="note">赤が攻め手、灰色が守り手の勢い</small></div>`:'';
  return`<h2>${p.title}</h2>${rb}<div class="rep">${lines}</div>`+(p.type==='report'?`<h3>来季の見込み</h3>${forecast()}`:'')+`<button class="btn" data-act="ok" style="width:100%">${S.pending.length>1?'次へ':'閉じる'}</button>`}
-function showNext(){const p0=S.pending[0];if(p0&&p0.march&&!p0.marched){p0.marched=1;sheet.classList.remove('open');sheetFn=null;startMarch(p0.march,()=>showNext());return}if(S.pending.length)openSheet(pendH);else{sheet.classList.remove('open');sheetFn=null}hud(1)}
+let lastSnd=null;
+function showNext(){{const q0=S.pending[0];if(q0&&q0!==lastSnd){lastSnd=q0;if(q0.type==='battle')setTimeout(()=>sfx('drum'),q0.march&&!q0.marched?0:0);else if(q0.win)sfx('fanfare');else if(q0.type==='council')sfx('chime')}}const p0=S.pending[0];if(p0&&p0.march&&!p0.marched){p0.marched=1;sheet.classList.remove('open');sheetFn=null;startMarch(p0.march,()=>showNext());return}if(S.pending.length)openSheet(pendH);else{sheet.classList.remove('open');sheetFn=null}hud(1)}
 // ---------- actions ----------
 let resetArm=0;
-function act(a){const[c,x,y]=a.split(':');
+// ---------- sound: BGM + effects (all generated, no files) ----------
+const AUD={on:{bgm:1,sfx:1},vol:.7,ctx:null,mg:null,bg:null,fx:null,t:0,beat:0,timer:0};
+try{const a=JSON.parse(localStorage.getItem('ashmere-audio')||'null');if(a){AUD.on.bgm=a.bgm?1:0;AUD.on.sfx=a.sfx?1:0;AUD.vol=typeof a.vol==='number'?a.vol:.7}}catch(e){}
+function audSave(){try{localStorage.setItem('ashmere-audio',JSON.stringify({bgm:AUD.on.bgm,sfx:AUD.on.sfx,vol:AUD.vol}))}catch(e){}}
+function audInit(){if(AUD.ctx){if(AUD.ctx.state==='suspended'&&!document.hidden)AUD.ctx.resume();return}
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ const c=AUD.ctx=new AC();AUD.mg=c.createGain();AUD.mg.gain.value=AUD.vol;AUD.mg.connect(c.destination);
+ const comp=c.createDynamicsCompressor();comp.connect(AUD.mg);
+ AUD.bg=c.createGain();AUD.bg.gain.value=AUD.on.bgm?.32:0;AUD.bg.connect(comp);AUD.fx=c.createGain();AUD.fx.gain.value=AUD.on.sfx?.7:0;AUD.fx.connect(comp);
+ // soft room echo for the music
+ const dl=c.createDelay(1),fb=c.createGain(),lp=c.createBiquadFilter();dl.delayTime.value=.27;fb.gain.value=.28;lp.type='lowpass';lp.frequency.value=1800;
+ AUD.bgIn=c.createGain();AUD.bgIn.connect(AUD.bg);AUD.bgIn.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(AUD.bg);
+ const nb=c.createBuffer(1,c.sampleRate*.5,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AUD.noise=nb;
+ if(AUD.ctx.state==='suspended')AUD.ctx.resume();bgmStart()}
+const mf=m=>440*Math.pow(2,(m-69)/12);
+function tone(dst,f,t,dur,o={}){const c=AUD.ctx,os=c.createOscillator(),g=c.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+dur);
+ if(o.vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=5.2;lg.gain.value=f*.006;l.connect(lg);lg.connect(os.frequency);l.start(t+.12);l.stop(t+dur+.4)}
+ const a=o.a||.005,v=o.v||.2,rel=o.rel!=null?o.rel:dur;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);
+ if(o.sus){g.gain.setValueAtTime(v,t+Math.max(a,dur-.05));g.gain.exponentialRampToValueAtTime(.0008,t+dur+rel)}else g.gain.exponentialRampToValueAtTime(.0008,t+a+rel);
+ let n=os;if(o.lp){const f2=c.createBiquadFilter();f2.type='lowpass';f2.frequency.value=o.lp;os.connect(f2);n=f2}n.connect(g);g.connect(dst);os.start(t);os.stop(t+dur+rel+.05)}
+function noise(dst,t,dur,o={}){const c=AUD.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AUD.noise;f.type=o.ft||'bandpass';f.frequency.value=o.f||1200;f.Q.value=o.q||1;
+ g.gain.setValueAtTime(o.v||.15,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(f);f.connect(g);g.connect(dst);s.start(t);s.stop(t+dur+.02)}
+// original tune in D dorian, 3/4. [midi, start beat in bar-section, length]
+const CHD={Dm:[50,57,65],C:[48,55,64],Am:[45,52,60],F:[41,48,57],G:[43,50,59]},PROG=['Dm','C','Dm','Am','F','C','G','Dm'];
+const MEL=(()=>{const A=[[69,1],[74,1],[72,1],[76,2],[74,1],[72,1],[69,1],[67,1],[69,3],[65,1],[69,1],[72,1],[67,1.5],[69,.5],[67,1],[71,1],[69,1],[67,1],[69,2],[0,1]],
+ B=[[72,1],[77,1],[76,1],[74,1],[72,1],[76,1],[74,2],[69,1],[72,1],[71,1],[69,1],[69,1],[72,1],[69,1],[67,1],[64,1],[67,1],[71,1.5],[69,.5],[67,1],[62,3]];
+ const ev=s=>{let t=0;return s.map(([m,d])=>{const e=[m,t,d];t+=d;return e}).filter(e=>e[0])};return{A:ev(A),B:ev(B)}})();
+const SEC=['A','B','-','B'],BPM=78;
+function bgmStart(){if(!AUD.ctx||AUD.timer)return;AUD.t=AUD.ctx.currentTime+.15;AUD.timer=setInterval(bgmTick,90)}
+function bgmTick(){const c=AUD.ctx;if(!c||c.state!=='running')return;if(!AUD.on.bgm){AUD.t=Math.max(AUD.t,c.currentTime);return}const sp=60/BPM;
+ while(AUD.t<c.currentTime+.35){const b=AUD.beat,bar=Math.floor(b/3)%32,inBar=b%3,sec=SEC[Math.floor(bar/8)],ch=CHD[PROG[bar%8]],t=AUD.t;
+  // harp / lute arpeggio
+  const hn=inBar===0?ch[0]:inBar===1?ch[1]:ch[2];tone(AUD.bgIn,mf(hn+12),t,.02,{type:'triangle',v:.14,rel:1.1,lp:2400});if(inBar===0)tone(AUD.bgIn,mf(ch[0]),t,.02,{type:'triangle',v:.16,rel:1.6,lp:900});
+  if(inBar===2&&bar%2)tone(AUD.bgIn,mf(ch[2]+12),t+sp*.5,.02,{type:'triangle',v:.08,rel:.6,lp:2600});
+  // frame drum on the downbeat, light tap on beat 3
+  if(inBar===0){tone(AUD.bgIn,95,t,.02,{to:55,v:.22,rel:.28});noise(AUD.bgIn,t,.06,{f:300,v:.05})}else if(inBar===2&&sec!=='-')noise(AUD.bgIn,t,.04,{f:2500,v:.03,q:.7});
+  // recorder melody
+  if(sec==='A'||sec==='B'){const ofs=(bar%8)*3+inBar;for(const[m,st,d]of MEL[sec])if(st>=ofs&&st<ofs+1)tone(AUD.bgIn,mf(m),t+(st-ofs)*sp,d*sp*.92,{vib:1,a:.06,v:.09,sus:1,rel:.18,lp:3000})}
+  AUD.beat++;AUD.t+=sp}}
+document.addEventListener('visibilitychange',()=>{if(!AUD.ctx)return;if(document.hidden)AUD.ctx.suspend();else{AUD.ctx.resume();AUD.t=AUD.ctx.currentTime+.1}});
+['pointerdown','touchend','keydown'].forEach(ev=>window.addEventListener(ev,()=>audInit(),{passive:true}));
+function sfx(n){if(!AUD.ctx||!AUD.on.sfx)return;const t=AUD.ctx.currentTime+.005,F=AUD.fx;
+ if(n==='tap')tone(F,1100,t,.04,{to:760,v:.08,rel:.05});
+ else if(n==='open'){noise(F,t,.14,{f:1500,v:.07,q:.6});tone(F,660,t,.02,{v:.05,rel:.08})}
+ else if(n==='close')noise(F,t,.08,{f:900,v:.05,q:.6});
+ else if(n==='knock'){tone(F,210,t,.02,{type:'triangle',to:140,v:.3,rel:.09});tone(F,230,t+.11,.02,{type:'triangle',to:150,v:.24,rel:.09})}
+ else if(n==='coin'){tone(F,1568,t,.02,{type:'square',v:.04,rel:.12,lp:5000});tone(F,2093,t+.07,.02,{type:'square',v:.04,rel:.25,lp:5000})}
+ else if(n==='chime'){for(const[f,v,d]of[[784,.12,1.6],[1176,.06,1.2],[1568,.04,.9],[392,.06,1.4]])tone(F,f,t,.01,{v,rel:d})}
+ else if(n==='fanfare'){[[60,0],[64,.14],[67,.28],[72,.42],[67,.62],[72,.76]].forEach(([m,o],i)=>tone(F,mf(m+12),t+o,i>4?.7:.12,{type:'sawtooth',v:.07,a:.02,sus:1,rel:.2,lp:2200}))}
+ else if(n==='drum'){for(let i=0;i<4;i++){tone(F,110,t+i*.22,.02,{to:50,v:.4,rel:.25});noise(F,t+i*.22,.08,{f:400,v:.08})}}
+ else if(n==='bad')tone(F,330,t,.02,{type:'triangle',to:220,v:.12,rel:.3})}
+const SFXMAP={next:'chime',plan:'knock',eraup:'knock',drill:'knock',gift:'coin',buy:'coin',sell:'coin',lobby:'coin',feast:'coin',gp:'coin',gpb:'coin',pact:'coin',route:'coin',env:'coin',close:'close',
+ int:'open',build:'open',sci:'open',laws:'open',dip:'open',goal:'open',menu:'open',help:'open',world:'open',heroes:'open',advice:'open'};
+function audSet(k,v){if(k==='vol'){AUD.vol=v;if(AUD.mg)AUD.mg.gain.value=v}else{AUD.on[k]=v?1:0;if(AUD.ctx){if(k==='bgm')AUD.bg.gain.setTargetAtTime(v?.32:0,AUD.ctx.currentTime,.2);else AUD.fx.gain.value=v?.7:0}}audSave()}
+
+let RST=0;
+function menuH(){const sw=(k,l)=>`<div class="li"><span class="n">${l}</span><button class="btn sm ${AUD.on[k]?'':'sub'}" data-act="snd:${k}">${AUD.on[k]?'オン':'オフ'}</button></div>`;
+ const vb=[['.35','小'],['.7','中'],['1','大']].map(([v,l])=>`<button class="btn sm ${Math.abs(AUD.vol-v)<.01?'':'sub'}" data-act="vol:${v}">${l}</button>`).join(' ');
+ const row=(l,a,b)=>`<div class="li"><span class="n">${l}</span><button class="btn sm sub" data-act="${a}">${b}</button></div>`;
+ return X+`<h2>メニュー</h2><h3>音</h3><div class="list">${sw('bgm','BGM(音楽)')}${sw('sfx','操作音')}<div class="li"><span class="n">音量</span><span>${vb}</span></div></div><p class="note">iPhoneで音が出ないときは、本体の消音スイッチと音量を確かめてください。</p>`+
+ `<h3>ゲーム</h3><div class="list">${row('遊び方といまのおすすめ','help','開く')}${row(WORLD?'仲間の地図':'友だちと合言葉で遊ぶ','world','開く')}${SAMPLE?row('見本の町を閉じる','unsample','戻る'):row('完成した町の見本を見る','sample','見る')}${row('カメラを自分の町に戻す','home','戻す')}</div>`+
+ (SAMPLE?'':`<h3>やり直し</h3><div class="li"><span class="n">ゲームを最初からやり直す<br><small class="note">${WORLD?'この地図のあなたの町だけが最初に戻ります。季節は仲間と同じところから始まります。':'いまの町・研究・王冠はすべて消えます。元には戻せません。'}</small></span>${RST?'<span><button class="btn sm" data-act="reset2" style="background:#b8321f">本当に消す</button> <button class="btn sm sub" data-act="reset0">やめる</button></span>':'<button class="btn sm sub" data-act="reset1">やり直す</button>'}</div>`)}
+async function doReset(){const n=newGame();n.savedAt=Date.now();S=n;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ try{if(db&&uid)await db.doc('data/users/'+uid+'/'+CDOC).set({save:JSON.stringify(S),savedAt:S.savedAt})}catch(e){}
+ try{if(WORLD)mpPub()}catch(e){}setTimeout(()=>location.reload(),WORLD?800:100)}
+function act(a){const[c,x,y]=a.split(':');if(c!=='snd'&&c!=='vol')sfx(SFXMAP[c]||'tap');
+ if(c==='menu'){RST=0;return openSheet(menuH)}
+ if(c==='snd'){audSet(x,!AUD.on[x]);audInit();sfx('tap');sheet.innerHTML=menuH();return}
+ if(c==='vol'){audSet('vol',+x);audInit();sfx('tap');sheet.innerHTML=menuH();return}
+ if(c==='reset0'||c==='reset1'){RST=c==='reset1'?1:0;sheet.innerHTML=menuH();return}
+ if(c==='reset2'){if(!RST)return;RST=0;sheet.innerHTML='<h2>最初からやり直しています…</h2>';doReset();return}
  if(c==='close')return closeSheet();
  if(c==='sample'){save();try{localStorage.setItem('ashmere-sample','1')}catch(e){}location.reload();return}
  if(c==='unsample'){try{localStorage.removeItem('ashmere-sample')}catch(e){}location.reload();return}
@@ -1428,7 +1502,7 @@ function act(a){const[c,x,y]=a.split(':');
  if(c==='home'){fly(0);return}
  if(marching)return;
  if(c==='goto'){fly(+x);sheet.classList.remove('open');sheetFn=null;return}if(c==='rotr'){cam.yaw+=Math.PI/2;return}
- if(S.pending.length&&!['ok','ev','nat','gov','goal','advice','world','join','leave','limit','help','force','ded','sub'].includes(c)){showNext();return}
+ if(S.pending.length&&!['ok','ev','nat','gov','goal','advice','world','join','leave','limit','help','force','ded','sub','menu','snd','vol','reset0','reset1','reset2','sample','unsample','home'].includes(c)){showNext();return}
  if(c==='next'){const nd=needs();if(nd&&!S.skipN){return act(nd.a)}if(WORLD){if(!MP||WT==null){toast('仲間の地図につながるのを待っています');return}if(S.turn>WT){toast('ほかの領主が追いつくのを待っています');return}
    S.ready=S.ready===S.turn?-1:S.turn;save();toast(S.ready===S.turn?'準備完了。全員がそろうと季節が進みます':'準備完了を取り消しました');hud(1);syncTurn();return}
   advance();return}
