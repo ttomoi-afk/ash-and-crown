@@ -179,7 +179,7 @@ const $=s=>document.querySelector(s);
 const FB_CONFIG={apiKey:"AIzaSyDNu5m8xYrV1Dd4dNbfklseeTUAuhoQQK0",authDomain:"ash-and-crown.firebaseapp.com",projectId:"ash-and-crown",storageBucket:"ash-and-crown.firebasestorage.app",messagingSenderId:"585676207496",appId:"1:585676207496:web:8e2c21789d9c413c89363d"};
 let SAMPLE=0;try{SAMPLE=localStorage.getItem('ashmere-sample')==='1'}catch(e){}
 let WORLD=null;try{if(!SAMPLE)WORLD=JSON.parse(localStorage.getItem('ashmere-world')||'null')}catch(e){}if(WORLD&&!(WORLD.wid&&WORLD.slot>=0&&WORLD.slot<4))WORLD=null;
-const N=48,KEY=WORLD?'ashmere-w-'+WORLD.wid:'ashmere-proto-v5',CDOC=WORLD?'w_'+WORLD.wid:'town5',TR=[3,4,6,8,8,8,8],YEARS=360,DAILY=8,TMAX=8,MYNAME=WORLD?WORLD.town:'アシュメア';
+const N=48,KEY=WORLD?'ashmere-w-'+WORLD.wid:'ashmere-proto-v5',CDOC=WORLD?'w_'+WORLD.wid:'town5',TR=[3,4,6,8,8,8,8],YEARS=100,DAILY=8,TMAX=8,MYNAME=WORLD?WORLD.town:'アシュメア';
 const TOWNS=[{i:28,j:32,col:'#c8452f'},{i:12,j:10,col:'#4a4f5a'},{i:40,j:14,col:'#2f6f9a'},{i:10,j:34,col:'#5f7a2a'}];
 const CT=TOWNS.map(t=>({...t})),MYSLOT=WORLD?WORLD.slot:0,ORDER=[MYSLOT,...[0,1,2,3].filter(x=>x!==MYSLOT)];ORDER.forEach((c,n)=>{TOWNS[n]=CT[c]});const HI=TOWNS[0].i,HJ=TOWNS[0].j,LOC=c=>ORDER.indexOf(c);
 const RBUILD={'武':['house','barracks','field','house','wall','coop','house','barracks','tavern','house','field','market','house','plaza','house','pasture'],'商':['house','market','field','pasture','house','tavern','coop','house','plaza','field','house','market','house','pasture','house','tavern'],'農':['field','house','field','coop','house','pasture','field','house','tavern','coop','house','field','market','house','plaza','house']};
@@ -217,14 +217,14 @@ const BLD={
  stable:{n:'厩舎',d:'騎兵の陣形 +25%',c:{wood:14,stone:6,gold:10},l:6,max:1,e:3},
  cathedral:{n:'大聖堂',d:'支持 +5/季節・政治力 +2/季節',c:{stone:50,gold:40},l:16,max:1,e:3},
  monument:{n:'灰の記念碑',d:'政治力 +3/季節。繁栄度 +60',c:{stone:80,gold:80,power:10},l:20,max:1,e:5},
- w_light:{n:'灰の大灯台',w:1,d:'漁 +50%・航路1本ごとに金貨 +2・名声 +2',c:{wood:40,stone:30},l:22,max:1,e:1,need:'harbor'},
- w_garden:{n:'王の大庭園',w:1,d:'支持 +6・名声 +3/季節',c:{wood:40,stone:40,gold:30},l:26,max:1,e:2},
- w_star:{n:'星見の塔',w:1,d:'学問 +5・名声 +1/季節',c:{stone:60,gold:30},l:26,max:1,e:2},
- w_gate:{n:'大市場の門',w:1,d:'金貨 +10/季節・交易 +20%',c:{stone:70,gold:60},l:30,max:1,e:3},
- w_fort:{n:'鋼の大要塞',w:1,d:'守り +50%・兵の強さ +15%',c:{stone:100,gold:40},l:32,max:1,e:3},
- w_lib:{n:'灰の大書庫',w:1,d:'学問 +8・名声 +4/季節',c:{stone:120,gold:120},l:36,max:1,e:4},
- w_bell:{n:'天空の鐘楼',w:1,d:'名声 +10・支持 +5/季節',c:{stone:160,gold:160},l:40,max:1,e:5},
- w_ash:{n:'灰の謎の解明',w:1,proj:1,d:'すべての研究を修めたあとに挑める大事業。完成すると「学問の勝利」',c:{stone:200,gold:300},l:50,max:1,e:5}
+ w_light:{n:'灰の大灯台',w:1,d:'漁 +50%・航路1本ごとに金貨 +2・名声 +2',c:{wood:100,stone:75},l:44,max:1,e:1,need:'harbor'},
+ w_garden:{n:'王の大庭園',w:1,d:'支持 +6・名声 +2/季節',c:{wood:100,stone:100,gold:75},l:52,max:1,e:2},
+ w_star:{n:'星見の塔',w:1,d:'学問 +5・名声 +1/季節',c:{stone:150,gold:75},l:52,max:1,e:2},
+ w_gate:{n:'大市場の門',w:1,d:'金貨 +10/季節・交易 +20%',c:{stone:175,gold:150},l:60,max:1,e:3},
+ w_fort:{n:'鋼の大要塞',w:1,d:'守り +50%・兵の強さ +15%',c:{stone:250,gold:100},l:64,max:1,e:3},
+ w_lib:{n:'灰の大書庫',w:1,d:'学問 +8・名声 +3/季節',c:{stone:300,gold:300},l:72,max:1,e:4},
+ w_bell:{n:'天空の鐘楼',w:1,d:'名声 +6・支持 +5/季節',c:{stone:400,gold:400},l:80,max:1,e:5},
+ w_ash:{n:'灰の謎の解明',w:1,proj:1,d:'すべての研究を修めたあとに挑める大事業。完成すると「学問の勝利」',c:{stone:700,gold:1100},l:160,max:1,e:6}
 };
 const LAWS={
  clear:{n:'開墾令',c:'eco',d:'開拓の成果 +50%',fx:{}},draft:{n:'徴兵令',c:'mil',d:'兵の強さ +30%。農民の収穫 -15%',fx:{}},
@@ -264,21 +264,22 @@ const GPT={gen:{n:'将軍',col:'#b8321f'},sch:{n:'学者',col:'#2f6f9a'},mer:{n:
 const GPL={gen:[{id:'roan',n:'鉄壁のロアン',d:'守りの強さ +20%',fx:{def:.2}},{id:'iska',n:'疾風のイスカ',d:'騎兵の陣形 +30%',fx:{horse:.3}},{id:'bartel',n:'老将バルテル',d:'兵の強さ +15%',fx:{str:.15}}],
  sch:[{id:'elda',n:'星読みのエルダ',d:'学問 +3/季節',fx:{sci:3}},{id:'teo',n:'写本師テオ',d:'学問 +20%',fx:{scim:.2}},{id:'noa',n:'灰の学者ノア',d:'学問 +5/季節・名声 +2/季節',fx:{sci:5,cul:2}}],
  mer:[{id:'zaira',n:'両替商ザイラ',d:'毎季節 金貨 +6',fx:{gold:6}},{id:'bram',n:'船主ブラム',d:'航路1本ごとに金貨 +3',fx:{route:3}},{id:'merk',n:'大商人メルク',d:'交易の金貨 +25%',fx:{trade:.25}}],
- art:[{id:'lucia',n:'詩人リュシア',d:'名声 +3/季節',fx:{cul:3}},{id:'otto',n:'画家オット',d:'名声 +4/季節・支持 +2/季節',fx:{cul:4,sup:2}},{id:'canon',n:'楽聖カノン',d:'名声 +7/季節',fx:{cul:7}}],
+ art:[{id:'lucia',n:'詩人リュシア',d:'名声 +2/季節',fx:{cul:2}},{id:'otto',n:'画家オット',d:'名声 +3/季節・支持 +2/季節',fx:{cul:3,sup:2}},{id:'canon',n:'楽聖カノン',d:'名声 +5/季節',fx:{cul:5}}],
  eng:[{id:'hein',n:'築城家ハイン',d:'建設の速さ +25%',fx:{build:.25}},{id:'milo',n:'水車匠ミロ',d:'毎季節 食料 +6',fx:{food:6}},{id:'gert',n:'大棟梁ゲルト',d:'建設の速さ +30%・守り +10%',fx:{build:.3,def:.1}}]};
 const FCT={sci:{n:'学問の町',col:'#2f6f9a',b1:{sci:1},b3:{sci:2},bs:{sci:3},d:'使節1: 学問+1 / 使節3: さらに+2 / 盟主: さらに+3'},
  gold:{n:'商いの町',col:'#c99a2e',b1:{gold:2},b3:{gold:3},bs:{trade:.15},d:'使節1: 金貨+2 / 使節3: さらに+3 / 盟主: 交易+15%'},
  mil:{n:'武の町',col:'#7a2a2a',b1:{str:.05},b3:{str:.05},bs:{def:.15,str:.05},d:'使節1: 兵+5% / 使節3: さらに+5% / 盟主: 守り+15%・兵+5%'},
  cul:{n:'芸の町',col:'#a83a6a',b1:{cul:1},b3:{cul:2},bs:{cul:3,sup:2},d:'使節1: 名声+1 / 使節3: さらに+2 / 盟主: 名声+3・支持+2'}};
 const FCN=[['ルーメン','sci',24,22],['ポルタ・サル','gold',22,44],['ヴァルドの砦村','mil',26,4],['カンティラ','cul',3,22]];
-const WFX={w_light:{fish:.5,route:2,cul:2},w_garden:{sup:6,cul:3},w_star:{sci:5,cul:1},w_gate:{gold:10,trade:.2},w_fort:{def:.5,str:.15},w_lib:{sci:8,cul:4},w_bell:{cul:10,sup:5},w_ash:{}};
+const WFX={w_light:{fish:.5,route:2,cul:2},w_garden:{sup:6,cul:2},w_star:{sci:5,cul:1},w_gate:{gold:10,trade:.2},w_fort:{def:.5,str:.15},w_lib:{sci:8,cul:3},w_bell:{cul:6,sup:5},w_ash:{}};
 const DED={bless:{n:'民の祝福',d:'支持 +4/季節',fx:{sup:4}},learn:{n:'学びの灯',d:'学問 +30%',fx:{scim:.3}},golden:{n:'黄金の交易',d:'交易の金貨 +25%',fx:{trade:.25}},brave:{n:'勇者の時代',d:'兵の強さ +20%',fx:{str:.2}},muse:{n:'芸の花',d:'名声 +30%',fx:{culm:.3}}};
-const FAMEWIN=1500,AISCIWIN=900;
+const FAMEWIN=12000,AISCIWIN=3000,VASN=5;
+const giftCost=()=>8+4*(S.era||0);
 const SEAS=['春','夏','秋','冬'],SF=[1,1.25,1.5,.3];
 const NAT={knight:{n:'武勇の国',c:'武',col:'#b8321f',d:'兵の強さ +30%。襲撃で奪える量 +20%',m:'交易の金貨 -10%',t:'力で道を切り開く。襲撃と守りに強い'},
  merchant:{n:'交易の国',c:'商',col:'#c99a2e',d:'交易の金貨 +30%。贈り物の効果 +50%。航路1本ごとに金貨 +2',m:'兵の強さ -10%',t:'金と商いで仲間を増やす'},
  harvest:{n:'豊穣の国',c:'豊',col:'#5f8a2a',d:'食料の収穫 +20%。住民がさらに増えやすい',m:'開拓の成果 -10%',t:'民を増やし、町を大きく育てる'},
- intrigue:{n:'謀略の国',c:'謀',col:'#6a3f8c',d:'政治力 +1/季節。評議会での影響力 +25%。根回しが政治力2で済む',m:'支持 -1/季節',t:'裏の駆け引きで王冠をねらう'}};
+ intrigue:{n:'謀略の国',c:'謀',col:'#6a3f8c',d:'政治力 +1/季節。評議会での影響力 +25%。根回しが政治力1少なく済む',m:'支持 -1/季節',t:'裏の駆け引きで王冠をねらう'}};
 const GOV={monarchy:{n:'君主制',d:'万能の政策枠 +1',m:'支持 -1/季節',t:'領主がすべてを決める'},
  democracy:{n:'民主制',d:'外交の政策枠 +1。支持 +3/季節。評議会での影響力 +15%',m:'政策の採用に政治力3が必要',t:'民の声で町を動かす'},
  communism:{n:'共産制',d:'食料・木材・石材の生産 +15%(みんなで分け合う)',m:'交易の金貨 -40%',t:'財産を共有し、全員で働く'},
@@ -318,9 +319,11 @@ const gab=k=>S.age==='gold'&&DED[S.ded]?DED[S.ded].fx[k]||0:S.age==='dark'?({sup
 const tx=k=>techx(k)+gx(k)+pcx(k)+wf(k)+fcb(k)+gab(k);
 const bo=k=>S.boost===k?.3:0,RNAME={farm:'農民',gather:'開拓',build:'建設',trade:'交易',fish:'漁師'};
 const PBASE={food:1,wood:1.2,stone:1.6};
+for(const k in TECH)TECH[k].c0=TECH[k].c;for(const k in CIVX)CIVX[k].c0=CIVX[k].c;
+function reCost(){const n=Object.keys((S&&S.tech)||{}).length,m=Object.keys((S&&S.civ)||{}).length;for(const k in TECH)if(!(S.tech||{})[k])TECH[k].c=Math.round(TECH[k].c0*(6+5*n));for(const k in CIVX)if(!(S.civ||{})[k])CIVX[k].c=Math.round(CIVX[k].c0*(5+4*m))}
 const QUESTS=[{t:'橋の修理',d:'川の橋が傷んでいる。木材を届けてほしい',need:{wood:25},rw:{sup:6,gold:12}},{t:'冬の蓄え',d:'寒さに備えて食料を蓄えたい',need:{food:30},rw:{sup:8,power:1}},
  {t:'祈りの石段',d:'祈りの場の石段を直したい',need:{stone:20},rw:{power:3}},{t:'見張りの給金',d:'見張りの者たちが給金を求めている',need:{gold:20},rw:{sup:4,drill:1}},
- {t:'港の網',d:'漁師が新しい網を欲しがっている',need:{wood:15,gold:8},rw:{food:30}},{t:'子どもの学び舎',d:'読み書きを教える場所がほしい',need:{wood:12,stone:12},rw:{sup:5,rs:5}},
+ {t:'港の網',d:'漁師が新しい網を欲しがっている',need:{wood:15,gold:8},rw:{food:30}},{t:'子どもの学び舎',d:'読み書きを教える場所がほしい',need:{wood:12,stone:12},rw:{sup:5,rs:40}},
  {t:'灰の調査',d:'学者が灰の下を掘る費用を求めている',need:{gold:25,food:10},rw:{power:2,lore:1}}];
 const LORE=['崩れた井戸の底に、焼けた王家の紋章が沈んでいた。王冠は、まだどこかにあるらしい。','古い帳簿の最後の頁。「灰は海から来た。三日で町は眠りについた」','地下室の壁画。海の向こうの塔と、それを見上げる七人の領主。','錆びた鍵に刻まれた文字。「評議会の間は、灰の下に」'];
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -371,7 +374,7 @@ try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&(r.v===3||r.v===4)&&r.ti
 if(!S)S=newGame();
 const T=(i,j)=>i>=0&&j>=0&&i<N&&j<N?S.tiles[i+j*N]:null;S.tech=S.tech||{};S.rsp=S.rsp||{};S.intel=S.intel||{};S.price=S.price||{...PBASE};if(S.ap==null)S.ap=3;if(S.ready==null)S.ready=-1;
 const cnt=()=>{const c={};for(const t of S.tiles)if(t.b&&t.b.done&&!t.b.o)c[t.b.k]=(c[t.b.k]||0)+1;return c};
-const cap=()=>8+4*(cnt().house||0)+[0,4,8,12,18,26,36][S.era||0]+(gov('socialism')?6:0);
+const cap=()=>{const h=cnt().house||0;return 8+4*Math.min(h,12)+2*Math.max(0,h-12)+[0,4,8,12,18,26,36][S.era||0]+(gov('socialism')?6:0)};
 const law=k=>S.laws.includes(k);
 const assigned=()=>Object.values(S.alloc).reduce((a,b)=>a+b,0);
 const supM=()=>.7+.6*S.sup/100;
@@ -384,15 +387,15 @@ function calc(){const a=S.alloc,se=S.turn%4,c=cnt(),m=supM();
  const gold=a.trade*2*m*(c.market?1.5:1)*(c.harbor?1.2:1)*(nat('knight')?.9:nat('merchant')?1.3:1)*(gov('communism')?.6:gov('socialism')?.85:1)*(1+hx('trade')+tx('trade')+bo('trade'))*brn*(law('hitax')?1.5:law('lowtax')?.7:1)+(c.pasture||0)*4+S.rivals.filter(r=>r.pact).length*3+S.rivals.reduce((s,r)=>s+(r.route?(r.trait==='商'?7:5)+(nat('merchant')?2:0):0),0)+hx('gold')+tx('gold')+S.rivals.reduce((s,r)=>s+(r.route?tx('route'):0),0);
  const power=1+(S.era||0)+(c.plaza||0)*2+(S.crown==='me'?2:0)+(nat('intrigue')?1:0)+hx('power')+tx('power')+(c.cathedral?2:0)+(c.monument?3:0);
  const eat=S.pop*(se===3?1.3:1)*(law('fest')?1.1:1)*(gov('socialism')?.9:1)+a.army*.5;
- const upkeep=a.army*.5*(1-Math.min(.8,tx('upkeep')));
+ const upkeep=a.army*.5*(1-Math.min(.8,tx('upkeep')))+Object.keys(c).reduce((s,k)=>s+(['house','field','hall','coop'].includes(k)?0:c[k]*.4),0);
  const bp=a.build*2*m*(law('build')?1.4:1)*(1+hx('build')+tx('build')+bo('build'));
  const supD=(50-S.sup)*.1+(c.tavern||0)*3+(law('hitax')?-4:0)+(law('lowtax')?4:0)+(law('fest')?5:0)+(law('build')?-2:0)+(S.crown==='me'?2:0)+(gov('democracy')?3:0)-(gov('monarchy')?1:0)-(nat('intrigue')?1:0)+hx('sup')+tx('sup')+(c.cathedral?5:0);
- const ad=adjb(),sciv=(2+Math.floor(S.pop/6)+(c.academy?3:0)+Math.floor(E()/2)+((S.heroes||{}).owen?1:0)+tx('sci')+ad.sci+(law('scholar')?3:0))*(1+tx('scim')),
-  culv=(1.5+S.pop/12+(c.tavern||0)*.5+(c.plaza?2:0)+(c.cathedral?3:0)+(c.monument?4:0)+tx('cul')+ad.cul)*(1+tx('culm'));
+ const ad=adjb(),sciv=(1+Math.floor(S.pop/8)+(c.academy?3:0)+Math.floor(E()/2)+((S.heroes||{}).owen?1:0)+tx('sci')+ad.sci+(law('scholar')?3:0))*(1+tx('scim')),
+  culv=(1+S.pop/16+(c.tavern||0)*.5+(c.plaza?2:0)+(c.cathedral?3:0)+(c.monument?4:0)+tx('cul')+ad.cul)*(1+tx('culm'));
  return{food:food+ad.food+tx('food'),fish,wood:g*2*(1+tx('wood'))+hx('wood'),stone:g*(1+tx('stone'))+hx('stone'),gold:gold+ad.gold,power,eat,upkeep,bp,g,supD,sci:sciv,cul:culv,ad}}
-function score(){const c=cnt();return Math.round(S.pop*5+Object.keys(c).reduce((s,k)=>s+(k==='hall'?0:c[k]*8),0)+S.res.gold/5+S.alloc.army*2+(S.era||0)*25+(c.monument?60:0))}
-const rscore=r=>r.human?r.sc||0:Math.round(r.pop*5+(r.dev||0)*8+r.gold/5+r.troops*2);
-const infl=r=>r?r.power+rscore(r)/30:(S.res.power+score()/30)*(nat('intrigue')?1.25:1)*(gov('democracy')?1.15:1)*(1+tx('infl'));
+function score(){const c=cnt();return Math.round(S.pop*5+Object.keys(c).reduce((s,k)=>s+(k==='hall'?0:c[k]*8),0)+Math.min(S.res.gold,400)/5+S.alloc.army*2+(S.era||0)*25+(c.monument?60:0))}
+const rscore=r=>r.human?r.sc||0:Math.round(r.pop*5+(r.dev||0)*8+Math.min(r.gold,400)/5+r.troops*2);
+const infl=r=>r?Math.min(r.power,100)/5+Math.sqrt(rscore(r)):(Math.min(S.res.power,100)/5+Math.sqrt(score()))*(nat('intrigue')?1.25:1)*(gov('democracy')?1.15:1)*(1+tx('infl'));
 function autoAssign(){if(S.preset&&PRE[S.preset]){applyPre(S.preset);return}const f=S.pop-assigned();if(f>0)S.alloc.farm+=f}
 function applyPre(x){const p=PRE[x].slice();if(!cnt().harbor){p[0]+=p[5]||0;p[5]=0}let left=S.pop;ROLES.forEach(([k],n)=>{S.alloc[k]=Math.floor(S.pop*p[n]);left-=S.alloc[k]});S.alloc.farm+=left}
 function fixAlloc(){let over=assigned()-S.pop;for(const k of['fish','trade','build','gather','army','farm'])while(over>0&&S.alloc[k]>0){S.alloc[k]--;over--}}
@@ -421,7 +424,7 @@ function battle(atk,def,tact){const t=TACT[tact]||TACT.front;let a=atk*t.a*(.85+
 const rEra=r=>{if(r.human)return r.era||0;const x=rscore(r);return x>=1100?6:x>=800?5:x>=500?4:x>=260?3:x>=170?2:x>=90?1:0};
 const fmul=f=>{const c=cnt();return 1+(f==='bow'?(c.archery?.25:0)+tx('bow'):f==='horse'?(c.stable?.25:0)+tx('horse'):tx('spear'))};
 const aiForm=r=>{const p={'武':['spear','horse','horse'],'商':['bow','bow','spear'],'農':['spear','spear','bow']}[r.trait]||['spear','bow','horse'];return p[(S.turn*7+r.n.length)%3]};
-const defOf=r=>r.human?Math.max(1,r.def||1):(r.troops+1)*(r.wall?1.4:1)*(1+.15*rEra(r));
+const defOf=r=>r.human?Math.max(1,r.def||1):(r.troops+2)*(r.wall||rEra(r)>=3?1.4:1)*(1+.15*rEra(r))*(1+.25*(r.alert||0))*(1+.3*S.rivals.filter(x=>x.vassal&&x!==r).length);
 const genMul=id=>{const h=HERO[id],lv=(S.heroes||{})[id];return h&&lv?1+.06*h.r+.04*(lv-1)+(h.role==='army'?.1:0):1};
 function battle2(A,af,D,df,tact,o={}){const t=TACT[tact]||TACT.front,se=S.turn%4,rain=se===2&&Math.random()<.35,rounds=[],lines=[],surprise=tact==='night'&&Math.random()<.3;
  const adv=(x,y)=>FORM[x]&&FORM[x].beat===y?1.35:FORM[y]&&FORM[y].beat===x?.75:1,R=()=>.85+Math.random()*.3;
@@ -440,14 +443,14 @@ function rivalGrow(n){if(S.rivals[n].human)return;const r=S.rivals[n],T0=TOWNS[n
   if(k<0||Math.hypot(k%N-T0.i,Math.floor(k/N)-T0.j)>8){k=nearest((t,k)=>(t.t in GA)&&!t.road,T0.i,T0.j);if(k<0)break;S.tiles[k].t='grass'}
   S.tiles[k].b={k:kind,done:1,o:n+1,t0:0};have++}}
 function rivalTurn(rep){const se=S.turn%4;
- for(const r of S.rivals){if(r.human){r.rel=clamp(r.rel+(r.pact?2:0)+(r.route?1:0)-Math.sign(r.rel)*.5,-100,100);continue}if(Math.random()<.3)r.pop++;r.food+=r.pop*(r.trait==='農'?1.6:1.2)*SF[se]-r.pop;r.gold+=r.pop*(r.trait==='商'?1:.5);
-  r.troops=Math.round(r.troops+((r.pop*(r.trait==='武'?.4:.2))-r.troops)*.5);if(Math.random()<(r.trait==='商'?.7:.45))r.power++;
-  r.dev=(r.dev||0)+.6+Math.random()*.6;r.food=Math.max(0,r.food);rivalGrow(S.rivals.indexOf(r));if(r.harbor)r.food+=r.pop*.2;r.rel=clamp(r.rel+(r.pact?2:0)+(r.route?1:0)-Math.sign(r.rel)*.5,-100,100)}
- const yr=S.turn%4===3;for(const[k,r]of S.rivals.entries()){r.rel=clamp(r.rel+tx('rel'),-100,100);if(r.human)continue;r.sci=(r.sci||0)+1+(r.dev||0)/25;r.fame=(r.fame||0)+1+(r.dev||0)/25;
+ for(const r of S.rivals){if(r.human){r.rel=clamp(r.rel+(r.pact?2:0)+(r.route?1:0)-Math.sign(r.rel)*.5-r.rel*.02,-100,100);continue}if(Math.random()<.3)r.pop++;if(r.gold>120){r.gold-=25;r.dev=(r.dev||0)+.25}r.food+=r.pop*(r.trait==='農'?1.6:1.2)*SF[se]-r.pop;r.gold+=r.pop*(r.trait==='商'?1:.5);
+  r.alert=Math.max(0,(r.alert||0)-.08);r.troops=Math.round(r.troops+((r.pop*(r.trait==='武'?.45:.3)*(1+.1*rEra(r)))-r.troops)*.5);r.power+=(Math.random()<(r.trait==='商'?.7:.45)?1:0)+(Math.random()<.12*rEra(r)?1:0);
+  r.dev=(r.dev||0)+.3+Math.random()*.3;r.food=Math.max(0,r.food);rivalGrow(S.rivals.indexOf(r));if(r.harbor)r.food+=r.pop*.2;r.rel=clamp(r.rel+(r.pact?2:0)+(r.route?1:0)-Math.sign(r.rel)*.5-r.rel*.02,-100,100)}
+ const yr=S.turn%4===3;for(const[k,r]of S.rivals.entries()){r.rel=clamp(r.rel+tx('rel'),-100,100);if(r.human)continue;r.sci=(r.sci||0)+1+(r.dev||0)/20;r.fame=(r.fame||0)+1+(r.dev||0)/8;
   if(yr&&S.fcs){const pref={'武':'mil','商':'gold','農':'cul'}[r.trait];let i=S.fcs.findIndex(f=>f.t===pref);if(i<0||Math.random()<.4)i=Math.floor(Math.random()*S.fcs.length);const before=suzOf(i);S.fcs[i].env[k+1]++;const af=suzOf(i);if(af!==before){if(before===0)rep.push(`${r.n}が${S.fcs[i].n}の盟主の座を奪った`);S.fcs[i].suz=af}}}
  if(yr){S.envT+=1+tx('envoy');rep.push(`新しい年。使節を${1+tx('envoy')}人送れるようになった(「外交」の自由都市から)`)}
  const mxE=Math.max(...S.rivals.map(r=>r.human?0:rEra(r))),c1=cnt();
- for(const k in BLD){const b=BLD[k];if(!b.w||b.proj||c1[k]||S.wlost[k]||b.e>mxE)continue;if(S.turn>12+b.e*14&&Math.random()<.004*S.rivals.filter(r=>!r.human).length){const ri=S.rivals.findIndex(r=>!r.human);const who=S.rivals[Math.floor(Math.random()*3)];if(who.human)continue;S.wlost[k]=who.n;
+ for(const k in BLD){const b=BLD[k];if(!b.w||b.proj||c1[k]||S.wlost[k]||b.e>mxE)continue;if(S.turn>12+b.e*14&&Math.random()<.006*S.rivals.filter(r=>!r.human).length){const ri=S.rivals.findIndex(r=>!r.human);const who=S.rivals[Math.floor(Math.random()*3)];if(who.human)continue;S.wlost[k]=who.n;
    let lost=false;if(S.proj&&S.proj.k===k){S.tiles[S.proj.tile].b=null;S.proj=null;lost=true;startNext()}const qi=S.queue.indexOf(k);if(qi>=0){S.queue.splice(qi,1);lost=true}if(lost)for(const x in b.c)S.res[x]+=Math.floor(b.c[x]/2);
    S.pending.push({type:'result',title:`驚異「${b.n}」は${who.n}が完成させた`,lines:[lost?'こちらの建設は取りやめになり、資材の半分が戻った。':'もうこの驚異は建てられない。']})}}
  for(const t in GPT){const i=S.gpi[t]||0;if(i<3&&Math.random()<.018){const who=S.rivals[Math.floor(Math.random()*3)];if(who.human)continue;S.gpi[t]=i+1;rep.push(`偉人「${GPL[t][i].n}」は${who.n}に仕えた`)}}
@@ -460,12 +463,12 @@ function rivalTurn(rep){const se=S.turn%4;
   else{r.troops=Math.max(0,r.troops-1);S.res.power+=1;S.wins=(S.wins||0)+1;ES(1);S.pending.push({type:'battle',march:{from:S.rivals.indexOf(r)+1,to:0,win:false},title:r.n+'の襲撃を撃退',rounds:b.rounds,lines:['敵兵が町に押し寄せた。',fl,...b.lines,'城門の前で兵たちが踏みとどまり、敵は退いた。','守りきった名声で政治力 +1。'],win:true})}
   r.rel-=5}}
 function tally(adj){const cand=[{n:MYNAME+'(あなた)',me:1,i:infl()},...S.rivals.map((r,k)=>({n:r.n,k,i:infl(r)}))];
- const votes=cand.map(()=>0);votes[0]++;const pick=[];
- S.rivals.forEach((r,k)=>{if(r.vassal&&!r.human){votes[0]++;pick.push(0);return}const rel=r.rel+(adj&&adj[k]||0),sc=cand.map((c,m)=>m===k+1?c.i*1.3:m===0?(rel<=-20?-1:c.i*(rel>=35?1.35:.8)+rel/10):c.i);let v=0;sc.forEach((x,m)=>{if(x>sc[v])v=m});votes[v]++;pick.push(v)});
- let w=0;votes.forEach((v,k)=>{if(v>votes[w]||v===votes[w]&&cand[k].i>cand[w].i)w=k});return{cand,votes,pick,w}}
+ const votes=cand.map(()=>0);votes[0]++;const pick=[];const CR=S.crowns||[0,0,0,0],lead=CR[0]>=Math.max(CR[1],CR[2],CR[3])+2;let champ=-1;S.rivals.forEach((r,k)=>{if(!r.vassal&&(champ<0||cand[k+1].i>cand[champ+1].i))champ=k});
+ S.rivals.forEach((r,k)=>{if(r.vassal&&!r.human){votes[0]++;pick.push(0);return}const rel=r.rel+(adj&&adj[k]||0),sc=cand.map((c,m)=>m===k+1?c.i*1.3:m===0?(rel>=35?c.i*(1.1+(rel-35)/80)*(lead?.8:1):rel>=15&&!lead?c.i*.75:-1):c.i*(m===champ+1?(lead?1.8:1.4):1));let v=0;sc.forEach((x,m)=>{if(x>sc[v])v=m});votes[v]++;pick.push(v)});
+ let w=0;votes.forEach((v,k)=>{if(v>votes[w]||v===votes[w]&&(lead&&w===0||cand[k].i>cand[w].i&&!(lead&&k===0)))w=k});return{cand,votes,pick,w,lead}}
 function needRel(k){if(tally().pick[k]===0)return 0;for(let d=1;d<=150;d++){const a=[0,0,0];a[k]=d;if(tally(a).pick[k]===0)return d}return null}
 function council(){const{cand,votes,pick,w}=tally();const lines=pick.map((v,k)=>`${S.rivals[k].n}は ${cand[v].me?'あなた':cand[v].n} に票を投じた`);
- S.crown=w===0?'me':w-1;if(w===0)S.rivals.forEach(r=>r.rel-=10);S.crowns=S.crowns||[0,0,0,0];S.crowns[w]++;
+ S.crown=w===0?'me':w-1;if(w===0)S.rivals.forEach(r=>r.rel-=20);S.crowns=S.crowns||[0,0,0,0];S.crowns[w]++;
  lines.push(w===0?'王冠は'+MYNAME+'のものとなった!来年1年、政治力+2/季節・支持+2/季節・兵の強さ+10%。ただし他の領主の警戒が強まった(仲 -10)。':`王冠は${cand[w].n}の手に渡った。`);
  lines.push(`王冠の数: あなた ${S.crowns[0]}・${S.rivals.map((r,k)=>r.n.replace(/^.*の(町|砦|谷)/,'')+' '+S.crowns[k+1]).join('・')}`);
  S.pending.push({type:'council',title:`第${S.turn/4}回 王冠の評議会`,lines,win:w===0});
@@ -485,14 +488,14 @@ const EV=[
  {t:'海賊船',need:()=>cnt().harbor,d:'黒い帆の船が入り江の外をうろついている。漁船が怖がって港から出られない。',o:[['兵で追い払う',()=>{const b=battle(strength(),2+S.turn*.25,'front');if(b.win){S.res.gold+=10;S.res.power+=1;return'海賊船は逃げていった。積み荷を奪い返し金貨 +10、政治力 +1'}const l=Math.round(S.res.gold*.2);S.res.gold-=l;return`追い払えず、港の倉が荒らされた。金貨 -${l}`}],['港を閉ざしてやり過ごす',()=>{S.res.food-=6;S.sup-=2;return'漁に出られなかった。食料 -6、支持 -2'}]]},
  {t:'難破船',need:()=>cnt().harbor,d:'嵐のあと、見知らぬ船が浜に打ち上げられていた。',o:[['積み荷を引き上げる',()=>{S.res.wood+=8;if(Math.random()<.5){const l=LORE[S.lore%LORE.length];S.lore++;return'木材 +8。船倉に古い航海日誌があった。|'+l}S.res.gold+=6;return'木材 +8、金貨 +6'}],['生き残りを助ける',()=>{S.pop+=2;S.sup+=2;return'船乗り2人が町に住みついた。人口 +2、支持 +2'}]]}];
 function advance(q){const r=calc(),rep=[],se=S.turn%4,c0=cnt();
- const f=r.food-r.eat;S.res.food+=f;S.res.wood+=r.wood;S.res.stone+=r.stone;S.res.gold+=r.gold-r.upkeep;S.res.power+=r.power;
+ const f=r.food-r.eat;S.res.food+=f;S.res.wood+=r.wood;S.res.stone+=r.stone;S.res.gold+=r.gold-r.upkeep;S.res.power+=r.power;{const hc=hoardCap();if(S.res.gold>hc){const lo=Math.round((S.res.gold-hc)*.06);S.res.gold-=lo;if(lo)rep.push(`金庫の上限(${hc})を超えた金貨 ${lo} が目減りした(使い道: 市場・偉人・使節・寄付)`)}}
  rep.push(`食料 ${f>=0?'+':''}${pct(f)}(収穫 ${pct(r.food)}${r.fish?'、うち漁 '+pct(r.fish):''}・消費 ${pct(r.eat)})`);rep.push(`木材 +${pct(r.wood)}、石材 +${pct(r.stone)}、金貨 ${r.gold-r.upkeep>=0?'+':''}${pct(r.gold-r.upkeep)}${r.power?'、政治力 +'+r.power:''}`);
  S.clearAcc+=r.g/2;let cl=0;const got={wood:0,stone:0};while(S.clearAcc>=1){S.clearAcc-=1;const k=nearest(wild);if(k<0)break;const t=S.tiles[k];for(const x in GA[t.t].get){S.res[x]+=GA[t.t].get[x];got[x]+=GA[t.t].get[x]}t.t='grass';cl++}
  if(cl)rep.push(`開拓で${cl}か所を片付けた(木材 +${got.wood}、石材 +${got.stone})`);
  if(S.proj){S.proj.p+=r.bp;const b=BLD[S.proj.k],pk=S.proj.k;if(S.proj.p>=b.l){S.tiles[S.proj.tile].b.done=1;rep.push(`${b.n}が完成した`);if(!c0[pk])ES(1);if(b.w){ES(4);if(pk!=='w_ash')S.pending.push({type:'result',title:`驚異「${b.n}」が完成した!`,lines:[b.d,'島じゅうの領主が、この偉業を語り合っている。'],win:true});wonderLook(pk)}S.proj=null;startNext()}}
  else if(S.alloc.build>0)rep.push('建設の人員がいるが、計画がない');
  if(S.res.food<0){S.res.food=0;S.pop=Math.max(3,S.pop-2);S.sup-=10;rep.push('食料が尽き、2人が町を去った')}
- else if(se!==3&&S.sup>=40&&S.pop<cap()){const g=Math.min(cap()-S.pop,(S.sup>=70?2:1)+(nat('harvest')?1:0));S.pop+=g;rep.push(`新しい住民が${g}人やってきた`)}
+ else if(se!==3&&S.sup>=40&&S.pop<cap()){const g=Math.min(cap()-S.pop,(Math.random()<((S.sup>=70?.7:.45)+(nat('harvest')?.2:0))/(1+S.pop/40)?1:0)+(S.sup>=85&&Math.random()<.2?1:0));if(g>0){S.pop+=g;rep.push(`新しい住民が${g}人やってきた`)}}
  else if(S.pop>=cap()&&se!==3)rep.push('家が足りず、住民が増えない');
  if(S.res.gold<0){S.res.gold=0;S.sup-=6;if(S.alloc.army>0){S.alloc.army--;S.pop--;rep.push('給金が払えず、兵が1人去った')}}
  S.sup=clamp(S.sup+r.supD,0,100);const store=40+S.pop*4+(cnt().granary||0)*60;if(S.res.food>store){rep.push(`倉庫に入りきらない食料${Math.round(S.res.food-store)}が傷んだ`);S.res.food=store}fixAlloc();autoAssign();
@@ -506,8 +509,10 @@ function advance(q){const r=calc(),rep=[],se=S.turn%4,c0=cnt();
 const apMax=()=>3+(E()>=3?1:0)+(cnt().academy?1:0);
 const rpt=()=>Math.max(1,Math.round(calc().sci));const cpt=()=>Math.max(1,Math.round(calc().cul));
 const drillCost=()=>6+4*(S.drill||0);
+const lobbyCost=()=>(nat('intrigue')?2:3)+E()+(S.crown==='me'?3:0);
+const hoardCap=()=>400+250*E()+(cnt().market?200:0);
 const buyP=k=>Math.ceil(10*S.price[k]*1.15),sellP=k=>Math.floor(10*S.price[k]*(cnt().market?.85:.6));
-function ensure(){S.civ=S.civ||{};S.csp=S.csp||{};S.eur=S.eur||{};S.gpp=S.gpp||{};S.gp=S.gp||{};S.gpi=S.gpi||{};S.wlost=S.wlost||{};S.sub=S.sub||{};if(S.envT==null)S.envT=1;if(S.es==null)S.es=0;if(S.fame==null)S.fame=0;if(!S.fcs)placeFCs();S.tech=S.tech||{};S.rsp=S.rsp||{};S.intel=S.intel||{};S.price=S.price||{...PBASE};if(S.ap==null)S.ap=3;if(S.ready==null)S.ready=-1}
+function ensure(){reCost();S.civ=S.civ||{};S.csp=S.csp||{};S.eur=S.eur||{};S.gpp=S.gpp||{};S.gp=S.gp||{};S.gpi=S.gpi||{};S.wlost=S.wlost||{};S.sub=S.sub||{};if(S.envT==null)S.envT=1;if(S.es==null)S.es=0;if(S.fame==null)S.fame=0;if(!S.fcs)placeFCs();S.tech=S.tech||{};S.rsp=S.rsp||{};S.intel=S.intel||{};S.price=S.price||{...PBASE};if(S.ap==null)S.ap=3;if(S.ready==null)S.ready=-1}
 function seasonExtras(rep){ensure();const C=calc(),c=cnt();
  S.fame=(S.fame||0)+C.cul;
  const ck=S.csk;if(ck&&CIVX[ck]&&!S.civ[ck]){S.csp[ck]=(S.csp[ck]||0)+C.cul;if(S.csp[ck]>=CIVX[ck].c){S.civ[ck]=1;S.csk=null;S.freeSwap=1;ES(1);if(CIVX[ck].env)S.envT+=CIVX[ck].env;rep.push(`制度「${CIVX[ck].n}」が整った! ${CIVX[ck].d}。この季節は政策を無料で入れ替えられます`)}}
@@ -538,7 +543,7 @@ function cmdH(){ensure();const c=cnt(),ap=S.ap,mx=apMax(),need=n=>ap<n?'行動�
 function ES(n){S.es=(S.es||0)+n}
 function gpRate(t,c,C){c=c||cnt();const m=1+tx('gpp');const v={gen:(c.barracks||0)+(c.smithy?2:0)+(c.w_fort?2:0),sch:(c.academy?2:0)+Math.floor((C?C.sci:0)/5)+(c.w_star?1:0),mer:(c.market?2:0)+(c.harbor?1:0)+(c.w_gate?2:0),
  art:(c.tavern||0)*.5+(c.plaza?1:0)+(c.cathedral?2:0)+(c.w_garden?2:0),eng:(c.smithy?1:0)+Math.floor(S.alloc.build/3)+(c.w_light?1:0)}[t]+tx('gp_'+t);return Math.round(v*m*10)/10}
-const gpCost=t=>20+12*(S.gpi[t]||0);
+const gpCost=t=>80+60*(S.gpi[t]||0);
 function placeFCs(){S.fcs=FCN.map(([n,t,ci,cj])=>{let k=-1,bd=1e9;for(let j=cj-4;j<=cj+4;j++)for(let i=ci-4;i<=ci+4;i++){const tl=T(i,j);if(!tl||tl.t==='water'||tl.t==='sand'||tl.road||tl.b||ownerAt(i,j)>=0)continue;const d=Math.hypot(i-ci,j-cj);if(d<bd){bd=d;k=i+j*N}}
   if(k>=0){const t0=S.tiles[k];t0.t='grass';t0.fc=FCN.findIndex(x=>x[0]===n);for(const[dx,dz]of NB8){const t1=T(k%N+dx,Math.floor(k/N)+dz);if(t1&&t1.t in GA)t1.t='grass'}}return{n,t,k,env:[0,0,0,0],suz:-1}}).filter(f=>f.k>=0)}
 function ageTurn(){const es=S.es||0;S.es=0;if(es>=10){S.pending.push({type:'age',es})}else if(es<4){S.age='dark';S.ded=null;S.pending.push({type:'result',title:'暗黒期が訪れた',lines:[`この5年の時代スコアは${es}。民の心が離れつつある(支持 -2/季節)。`,'そのかわり、領主の権力は強まる(政治力 +1/季節)。次の5年で取り戻そう。']})}
@@ -556,9 +561,9 @@ function techH(){return X+`<h2>技術</h2><p>学問がたまると技術を修�
 function civicH(){const cp=cpt(),k0=S.csk&&CIVX[S.csk]&&!S.civ[S.csk]?S.csk:null;
  return X+`<h2>制度</h2><p>名声(毎季節 +${cp})がたまると制度が整い、政策の枠やカードが増えます。整った季節は政策を無料で入れ替えられます。</p>`+(k0?`<div class="li me"><span class="n">整備中: ${CIVX[k0].n}<div class="bar2"><i style="width:${Math.min(100,(S.csp[k0]||0)/CIVX[k0].c*100)}%"></i></div><small class="note">${CIVX[k0].d}・あと約${Math.ceil((CIVX[k0].c-(S.csp[k0]||0))/cp)}季節</small></span></div>`:'<p class="note"><b>次に整える制度を選んでください。</b></p>')+
  `<div class="cards">${Object.keys(CIVX).map(k=>{const t=CIVX[k],own=S.civ[k],lock=t.req&&!S.civ[t.req];return`<div class="card ${own?'on':''}"><b>${t.n}</b><small>${t.d}</small><small class="note">${own?'整備済み':lock?CIVX[t.req].n+'のあと':`${S.csp[k]||0}/${t.c}${S.eur['c'+k]?'':'・💡'+t.h[0]}`}</small><button class="btn sm sub" data-act="civic:${k}" ${own||lock||k0===k?'disabled':''}>${own?'済み':k0===k?'整備中':'整える'}</button></div>`}).join('')}</div>`}
-function gpH(){const c=cnt(),C=calc();return X+`<h2>偉人</h2><p>建物や学問・名声から偉人ポイントがたまり、たまると偉人を招けます。ほかの領主と取り合いで、先を越されると次の人に代わります。足りない分は金貨(1点につき4)でも補えます。</p><div class="list">`+
+function gpH(){const c=cnt(),C=calc();return X+`<h2>偉人</h2><p>建物や学問・名声から偉人ポイントがたまり、たまると偉人を招けます。ほかの領主と取り合いで、先を越されると次の人に代わります。足りない分は金貨(1点につき10)でも補えます。</p><div class="list">`+
  Object.keys(GPT).map(t=>{const i=S.gpi[t]||0,g=GPL[t][i],pt=S.gpp[t]||0,cost=gpCost(t),rate=gpRate(t,c,C);if(!g)return`<div class="li"><span class="n">${GPT[t].n}: もう誰も残っていません</span></div>`;const miss=Math.max(0,Math.ceil(cost-pt));
-  return`<div class="li gpcard" style="--c:${GPT[t].col}"><span class="gi">${GPT[t].n[0]}</span><span class="n">${g.n}<br><small class="note">${GPT[t].n}・${g.d}</small><div class="bar2"><i style="width:${Math.min(100,pt/cost*100)}%"></i></div><small class="note">${Math.floor(pt)}/${cost}(毎季節 +${rate})</small></span>${miss?`<button class="btn sm sub" data-act="gpb:${t}" ${S.res.gold<miss*4?'disabled':''}>金貨${miss*4}で招く</button>`:`<button class="btn sm" data-act="gp:${t}">招く</button>`}</div>`}).join('')+'</div>'+
+  return`<div class="li gpcard" style="--c:${GPT[t].col}"><span class="gi">${GPT[t].n[0]}</span><span class="n">${g.n}<br><small class="note">${GPT[t].n}・${g.d}</small><div class="bar2"><i style="width:${Math.min(100,pt/cost*100)}%"></i></div><small class="note">${Math.floor(pt)}/${cost}(毎季節 +${rate})</small></span>${miss?`<button class="btn sm sub" data-act="gpb:${t}" ${S.res.gold<miss*10?'disabled':''}>金貨${miss*10}で招く</button>`:`<button class="btn sm" data-act="gp:${t}">招く</button>`}</div>`}).join('')+'</div>'+
  (Object.keys(S.gp).length?`<h3>仕えている偉人</h3><div class="list">${Object.keys(S.gp).map(id=>{for(const t in GPL){const g=GPL[t].find(x=>x.id===id);if(g)return`<div class="li"><span class="n">${g.n}<br><small class="note">${GPT[t].n}・${g.d}</small></span></div>`}return''}).join('')}</div>`:'')}
 const SUZN=i=>{const s=suzOf(i);return s<0?'なし':s===0?'あなた':S.rivals[s-1].n};
 function fcListH(){return X+`<h2>自由都市</h2><p>どの領主にも属さない小さな町です。<b>使節</b>を送るほど恩恵が増え、一番多く送って3人以上なら<b>盟主</b>になれます。使節はいま <b>${S.envT}</b>人。毎年1人増え、制度や政策でも増えます。</p><div class="list">`+
@@ -571,7 +576,7 @@ function vicH(){const cr=S.crowns||[0,0,0,0],yr=Math.min(YEARS,Math.floor(S.turn
  row('王冠の勝利',`${YEARS}年のあいだに評議会で王冠を一番多くとる。いま あなた ${cr[0]}回・時代 ${yr}/${YEARS}年`,yr,YEARS,null)+
  row('学問の勝利',`すべての研究(${mt}/${nt})を修め、大事業「灰の謎の解明」を完成させる`,mt+(c.w_ash?1:0),nt+1,bs,AISCIWIN)+
  row('名声の勝利',`名声を ${FAMEWIN} ためる。いま ${Math.floor(S.fame||0)}(毎季節 +${Math.round(calc().cul)})`,S.fame||0,FAMEWIN,bf,FAMEWIN)+
- row('覇権の勝利',`3人の領主すべてを従属させる(同じ相手に「勝利」以上を3回)。いま ${vs}/3`,vs,3,null)+'</div>'+
+ row('覇権の勝利',`3人の領主すべてを従属させる(同じ相手に「勝利」以上を5回。町の格「城下町」以上が必要。勝つほど相手は守りを固める)。いま ${vs}/3`,vs,3,null)+'</div>'+
  `<p class="note">勝つ道は1つではありません。相手がどの道で先に進んでいるかも見ておきましょう。</p>`}
 function ageH(){const es=S.es||0,left=20-S.turn%20;return X+`<h2>時代</h2><div class="li me"><span class="n">${S.age==='gold'?`いまは<b>黄金期</b>(${DED[S.ded]?DED[S.ded].n+': '+DED[S.ded].d:''})`:S.age==='dark'?'いまは<b>暗黒期</b>(支持 -2・政治力 +1/季節)':'いまはふつうの時代'}<br><small class="note">5年ごとに時代が変わります。あと${left}季節。</small></span></div>`+
  `<h3>この時代のスコア ${es}</h3><div class="bar2"><i style="width:${Math.min(100,es/10*100)}%"></i></div><p class="note">10以上で黄金期(好きな恩恵を1つ選べる)、3以下だと暗黒期。</p>`+
@@ -893,11 +898,11 @@ function buildRing(n=0){let ring=rings[n];if(ring){scene.remove(ring);ring.geome
 // era requirements
 const ERA=[{n:'集落'},
  {n:'村',req:{pop:10,blds:5,need:['field','house']},cost:{wood:20,stone:10},bonus:'人口の上限 +4、政治力 +1/季節、守り +20%。町を木の柵が囲み、家々が赤い瓦屋根に'},
- {n:'町',req:{pop:18,blds:10,need:['market','plaza']},cost:{wood:40,stone:40,gold:30},bonus:'人口の上限 +8、政治力 +2/季節、守り +40%。石畳と石の城壁、2階建ての家並みに'},
- {n:'城下町',req:{pop:26,blds:16,need:['wall','barracks']},cost:{stone:80,gold:80,power:10},bonus:'人口の上限 +12、政治力 +3/季節、守り +60%。高い城壁と塔、館は城へ'},
- {n:'城塞都市',req:{pop:36,blds:26,need:['smithy','academy','watch']},cost:{stone:150,gold:150,power:20},bonus:'人口の上限 +18、政治力 +4/季節、守り +80%。白い城壁が高くなり、屋根に金の飾り、城に4つ目の塔'},
- {n:'王都',req:{pop:50,blds:38,need:['cathedral','stable','archery']},cost:{stone:240,gold:260,power:35},bonus:'人口の上限 +26、政治力 +5/季節、守り +100%。王家の旗が並び、城に金のドーム、広場に像と噴水'},
- {n:'大王都',req:{pop:66,blds:52,need:['monument','granary']},cost:{stone:360,gold:420,power:60},bonus:'人口の上限 +36、政治力 +6/季節、守り +120%。灯りのともる大通りと天を突く尖塔。島いちばんの都'}];
+ {n:'町',req:{pop:20,blds:12,need:['market','plaza']},cost:{wood:60,stone:60,gold:60},bonus:'人口の上限 +8、政治力 +2/季節、守り +40%。石畳と石の城壁、2階建ての家並みに'},
+ {n:'城下町',req:{pop:32,blds:20,need:['wall','barracks']},cost:{stone:140,gold:140,power:20},bonus:'人口の上限 +12、政治力 +3/季節、守り +60%。高い城壁と塔、館は城へ'},
+ {n:'城塞都市',req:{pop:46,blds:30,need:['smithy','academy','watch']},cost:{stone:400,gold:500,power:50},bonus:'人口の上限 +18、政治力 +4/季節、守り +80%。白い城壁が高くなり、屋根に金の飾り、城に4つ目の塔'},
+ {n:'王都',req:{pop:62,blds:42,need:['cathedral','stable','archery']},cost:{stone:700,gold:900,power:80},bonus:'人口の上限 +26、政治力 +5/季節、守り +100%。王家の旗が並び、城に金のドーム、広場に像と噴水'},
+ {n:'大王都',req:{pop:80,blds:56,need:['monument','granary']},cost:{stone:1000,gold:1400,power:120},bonus:'人口の上限 +36、政治力 +6/季節、守り +120%。灯りのともる大通りと天を突く尖塔。島いちばんの都'}];
 function eraReqs(){const nx=ERA[E()+1];if(!nx)return null;const c=cnt(),b=Object.keys(c).reduce((s,k)=>s+(k==='hall'?0:c[k]),0);
  return[[`人口 ${nx.req.pop}人`,S.pop>=nx.req.pop],[`建物 ${nx.req.blds}棟`,b>=nx.req.blds],...nx.req.need.map(k=>[BLD[k].n,!!c[k]])]}
 const eraReady=()=>{const r=eraReqs();return r&&r.every(x=>x[1])&&Object.keys(ERA[E()+1].cost).every(k=>S.res[k]>=ERA[E()+1].cost[k])};
@@ -1238,16 +1243,16 @@ function relBar(v){const pc=x=>(x+100)/2;return`<div class="rbar"><i style="left
 function dbtn(act,label,eff,why){return`<button class="btn sm ${act.startsWith('raidq')?'':'sub'} dbtn" data-act="${act}" ${why?'disabled':''}><span>${label}</span><small>${why||eff}</small></button>`}
 function lordsH(){const c=cnt(),T0=tally(),toC=4-S.turn%4,crown=S.crown==='me'?'あなた':S.crown==null?'まだいない':S.rivals[S.crown].n;
  const L=[...S.rivals.map((r,k)=>({r,k}))];
- return X+`<h2>外交と王冠</h2><div class="li me"><span class="n">評議会まで あと${toC}季節(いまの王冠: ${crown})<br><small class="note">票読み: ${T0.cand.map((x,m)=>`${x.me?'あなた':x.n.replace(/^.*の(町|砦|谷)/,'')} ${T0.votes[m]}票`).join('・')} → ${T0.w===0?'<b>あなたが勝ちそう</b>':`<b>${T0.cand[T0.w].n}が勝ちそう</b>`}</small></span></div>`+
+ return X+`<h2>外交と王冠</h2><div class="li me"><span class="n">評議会まで あと${toC}季節(いまの王冠: ${crown})<br><small class="note">票読み: ${T0.cand.map((x,m)=>`${x.me?'あなた':x.n.replace(/^.*の(町|砦|谷)/,'')} ${T0.votes[m]}票`).join('・')} → ${T0.w===0?'<b>あなたが勝ちそう</b>':`<b>${T0.cand[T0.w].n}が勝ちそう</b>`}${T0.lead?'<br><b style="color:#b8321f">王冠を取りすぎたため、ほかの領主が団結しています。同じ票数なら相手の勝ち。仲の良い領主を2人以上つくりましょう。</b>':''}</small></span></div>`+
  `<p class="note">仲のゲージの目印: <b>投票</b>(35以上であなたに票を入れやすい)・<b>協定</b>(20以上)・<b>航路</b>(10以上)・<b>敵対</b>(-20以下で襲ってくる)。1人の領主には1季節に1回だけ働きかけられます。</p><div class="list">`+
- L.map(({r,k})=>{const a=S.acted[k],v=T0.pick[k],nr=needRel(k),ip=nat('intrigue')?2:3,gf=nat('merchant')?22:15;
+ L.map(({r,k})=>{const a=S.acted[k],v=T0.pick[k],nr=needRel(k),ip=lobbyCost(),gf=nat('merchant')?22:15;
   const vote=v===0?'<span class="tag g">あなたに投票しそう</span>':`<span class="tag">${v===k+1?'自分':T0.cand[v].n}に投票しそう</span>`;
   const done=a?'この季節は済み':'';
-  return`<div class="li col"><span class="n"><span class="crest sm" style="--c:${TOWNS[k+1].col}">${r.trait}</span>${r.n} ${r.human?'<span class="tag g">友だち</span> ':''}${relT(r.rel)}${r.vassal?' <span class="tag r">従属</span>':S.sub&&S.sub[k]?` <span class="tag">従属まで${3-S.sub[k]}</span>`:''}${S.crown===k?' <span class="tag">王冠</span>':''}<br><small class="note">${r.human?(r.lord?r.lord+'さんの町':'友だちの町'):TRD[r.trait]}。繁栄度 ${rscore(r)}・兵 約${r.troops}・影響力 ${infl(r).toFixed(1)}${r.pact?'・<b>協定中</b>':''}${r.route?'・<b>航路あり</b>':''}</small></span>
+  return`<div class="li col"><span class="n"><span class="crest sm" style="--c:${TOWNS[k+1].col}">${r.trait}</span>${r.n} ${r.human?'<span class="tag g">友だち</span> ':''}${relT(r.rel)}${r.vassal?' <span class="tag r">従属</span>':S.sub&&S.sub[k]?` <span class="tag">従属まで${VASN-S.sub[k]}</span>`:''}${S.crown===k?' <span class="tag">王冠</span>':''}<br><small class="note">${r.human?(r.lord?r.lord+'さんの町':'友だちの町'):TRD[r.trait]}。繁栄度 ${rscore(r)}・兵 約${r.troops}・影響力 ${infl(r).toFixed(1)}${r.pact?'・<b>協定中</b>':''}${r.route?'・<b>航路あり</b>':''}</small></span>
   <div class="relrow"><span>仲 <b>${Math.round(r.rel)}</b></span>${vote}</div>${relBar(r.rel)}${nr?`<p class="note hint">あと仲 +${nr} で、あなたに投票しそうです。</p>`:''}
-  <div class="dgrid">${dbtn('gift:'+k,'贈り物 金8',`仲 +${Math.round(gf*(1+tx('gift')))}`,done||(S.res.gold<8&&'金貨が足りない'))}${dbtn('lobby:'+k,`根回し 政${ip}`,'仲 +12',done||(S.res.power<ip&&'政治力が足りない'))}
+  <div class="dgrid">${dbtn('gift:'+k,'贈り物 金'+giftCost(),`仲 +${Math.round(gf*(1+tx('gift')))}`,done||(S.res.gold<giftCost()&&'金貨が足りない'))}${dbtn('lobby:'+k,`根回し 政${ip}`,'仲 +10',done||(S.res.power<ip&&'政治力が足りない'))}
   ${dbtn('pact:'+k,'交易協定','無料・金貨 +3/季節',r.pact?'結んでいる':done||(!c.market&&'市場が必要')||(r.rel<20&&'仲20以上が必要'))}${dbtn('route:'+k,'航路 金10','金貨 +5/季節・仲 +1',r.route?'開いている':done||(!c.harbor&&'港が必要')||(!r.harbor&&'相手に港がない')||(r.rel<10&&'仲10以上が必要')||(S.res.gold<10&&'金貨が足りない'))}
-  ${dbtn('raidq:'+k,'出陣','略奪・焼き討ちなど',done||(S.acted.raid&&'1季節に1回まで')||(S.alloc.army<1&&'兵士がいない'))}<button class="btn sm sub dbtn" data-act="goto:${k+1}"><span>見に行く</span><small>町へ移動</small></button></div></div>`}).join('')+
+  ${dbtn('raidq:'+k,'出陣','略奪・焼き討ちなど',done||(S.turn-((S.raidT||{})[k]??-99)<4&&'同じ相手は1年に1回')||(S.acted.raid&&'1季節に1回まで')||(S.alloc.army<1&&'兵士がいない'))}<button class="btn sm sub dbtn" data-act="goto:${k+1}"><span>見に行く</span><small>町へ移動</small></button></div></div>`}).join('')+
  '</div><p class="note">襲撃で奪えるのは相手の資源の一部だけで、建物は壊れません。ほかの領主はコンピューターが動かしています。</p>'}
 function heroH(){const own=Object.keys(S.heroes||{}),ready=gachaReady(),left=gachaDays();
  return X+`<h2>英雄の招き</h2><p>町に力を貸してくれる特別な村人を、無料で1人招けます。同じ英雄が来ると力が強くなります(最大3段階)。</p><p class="note">7日に1回、無料で招けます。お金で引く仕組みは入れません。</p>`+
@@ -1301,8 +1306,8 @@ function mpPub(){if(!MP)return;clearTimeout(pubT);pubT=setTimeout(async()=>{if(p
 function mpSend(n,o){if(!MP){toast('友だちの町につながっていません');return}const to=ORDER[n];
  MP.db.collection('worlds/'+MP.wid+'/mail').doc(to+'_'+Date.now()+'_'+Math.floor(Math.random()*1e6)).set({...o,to,from:MYSLOT,fromTown:MYNAME,at:Date.now()}).catch(()=>toast('届けられませんでした'))}
 function mpMail(m){const fs=Math.floor(+m.from);if(!(fs>=0&&fs<4)||fs===MYSLOT)return;const n=LOC(fs),r=S.rivals[n-1];if(!r)return;const nm=clean(m.fromTown)||r.n;
- if(m.type==='gift'){const g=clamp(Math.floor(+m.gold||0),0,20);S.res.gold+=g;r.rel+=15;S.pending.push({type:'report',title:nm+'から贈り物',lines:[`金貨 ${g} が届いた。${nm}との仲 +15`]})}
- else if(m.type==='lobby'){r.rel+=12;S.pending.push({type:'report',title:nm+'の使者',lines:[`${nm}の使者が友好のあいさつに来た。仲 +12`]})}
+ if(m.type==='gift'){const g=clamp(Math.floor(+m.gold||0),0,40);S.res.gold+=g;r.rel+=15;S.pending.push({type:'report',title:nm+'から贈り物',lines:[`金貨 ${g} が届いた。${nm}との仲 +15`]})}
+ else if(m.type==='lobby'){r.rel+=10;S.pending.push({type:'report',title:nm+'の使者',lines:[`${nm}の使者が友好のあいさつに来た。仲 +10`]})}
  else if(m.type==='pact'){r.pact=1;r.rel+=5;S.pending.push({type:'report',title:nm+'と交易協定',lines:[`${nm}から交易協定が届き、結ばれた。金貨 +3/季節`]})}
  else if(m.type==='route'){r.route=1;r.rel+=3;S.pending.push({type:'report',title:nm+'との航路',lines:[`${nm}が航路を開いた。交易船が行き来する`]})}
  else if(m.type==='raid'){const win=!!m.win,g=GOAL[m.goal]?m.goal:'plunder',gn=['大敗','敗北','辛勝','勝利','大勝'][clamp(Math.floor(+m.grade||0),0,4)],fm=FORM[m.form]?FORM[m.form].n:'';r.rel-=GOAL[g].rel;
@@ -1345,13 +1350,13 @@ function raidH(){ensure();const r=S.rivals[raidK],I=S.intel[raidK],kn=I&&I.turn=
  `<h3>戦術</h3>${seg('rt',TACT,RG.tact)}<p class="note">${TACT[RG.tact].d}</p>`+
  `<h3>将軍</h3>${hs.length?`<div class="seg"><button class="btn sm ${RG.gen?'sub':''}" data-act="rh:">なし</button>${hs.map(id=>`<button class="btn sm ${RG.gen===id?'':'sub'}" data-act="rh:${id}">${HERO[id].n.replace(/^.*?(?=[ァ-ヶー]+$)/,'')}</button>`).join('')}</div><p class="note">${RG.gen?`${HERO[RG.gen].n}が率いると強さ ×${genMul(RG.gen).toFixed(2)}`:'英雄に軍を率いさせると強くなります(★が多く、兵の英雄ほど強い)'}</p>`:'<p class="note">英雄を招くと将軍にできます。</p>'}`+
  `<button class="btn" data-act="raid" style="width:100%;margin-top:8px" ${RG.tact==='siege'&&S.res.food<6||S.alloc.army<1?'disabled':''}>出陣する</button><p class="note">建物は壊れません。出陣すると支持が少し下がります。</p>`}
-function doRaid(){const r=S.rivals[raidK],g=RG.goal,tact=RG.tact;if(S.alloc.army<1||S.acted.raid)return;if(tact==='siege'){if(S.res.food<6)return;S.res.food-=6}
+function doRaid(){const r=S.rivals[raidK],g=RG.goal,tact=RG.tact;S.raidT=S.raidT||{};if(S.alloc.army<1||S.acted.raid||S.turn-(S.raidT[raidK]??-99)<4)return;S.raidT[raidK]=S.turn;S.rivals.forEach((o,k)=>{if(k!==raidK)o.rel-=4});if(tact==='siege'){if(S.res.food<6)return;S.res.food-=6}
  const df=r.human?(r.dform||'spear'):aiForm(r),hasG=RG.gen&&(S.heroes||{})[RG.gen],b=battle2(strength()*fmul(RG.form),RG.form,defOf(r),df,tact,{gen:hasG?HERO[RG.gen].n:'',gm:hasG?genMul(RG.gen):1});
  const loss=Math.min(S.alloc.army,Math.round(S.alloc.army*[.5,.35,.25,.15,.08][b.grade]*b.lossM));
  S.alloc.army-=loss;S.pop-=loss;r.rel-=GOAL[g].rel;S.sup-=3;S.acted.raid=1;S.acted[raidK]=1;if(b.grade===4)S.bigwin=1;
  const lines=[`${GOAL[g].n}のため、${FORM[RG.form].n}の陣形・${TACT[tact].n}で${r.n}へ向かった。相手は${FORM[df].n}の陣形だった。`,...b.lines,`結果: <b>${b.gname}</b>`],out={type:'raid',win:b.win?1:0,grade:b.grade,goal:g,tact,form:RG.form,gold:0,food:0,burn:0,people:0};
  if(b.win){S.wins=(S.wins||0)+1;ES(b.grade===4?2:1);const gm=[0,0,.6,1,1.4][b.grade]*(nat('knight')?1.2:1)*b.lootM*(1+tx('loot'));
-  if(b.grade>=3){S.sub[raidK]=(S.sub[raidK]||0)+1;if(S.sub[raidK]>=3&&!r.vassal){r.vassal=1;lines.push(`${r.n}は${MYNAME}に従うと誓った(従属)。毎季節 貢ぎ物を納め、評議会ではあなたに投票する。`)}else if(!r.vassal)lines.push(`従属まで あと${3-S.sub[raidK]}回の勝利(勝利以上)。`)}
+  if(!r.human)r.alert=Math.min(4,(r.alert||0)+1);if(b.grade>=3){S.sub[raidK]=(S.sub[raidK]||0)+1;if(S.sub[raidK]>=VASN&&!r.vassal&&E()<3)lines.push(`従属させるには、町の格が「城下町」以上である必要がある(勝利の数は記録された)。`);else if(S.sub[raidK]>=VASN&&!r.vassal){r.vassal=1;lines.push(`${r.n}は${MYNAME}に従うと誓った(従属)。毎季節 貢ぎ物を納め、評議会ではあなたに投票する。`)}else if(!r.vassal)lines.push(`従属まで あと${VASN-S.sub[raidK]}回の勝利(勝利以上)。`)}
   if(g==='plunder'||g==='capture'){const k=g==='capture'?.5:1,lg=Math.round(r.gold*.25*gm*k),lf=Math.round(r.food*.25*gm*k);r.gold-=lg;r.food-=lf;S.res.gold+=lg;S.res.food+=lf;out.gold=lg;out.food=lf;lines.push(`金貨${lg}・食料${lf}を奪った。`)}
   if(g==='burn'){out.burn=2;if(!r.human){r.dev=Math.max(0,(r.dev||0)-2*gm);r.food=Math.round(r.food*.6)}lines.push('畑と倉に火を放った。相手の生産は2季節のあいだ落ちる。')}
   if(g==='awe'){const pw=1+b.grade,lg=Math.round(r.gold*.08*gm);S.res.power+=pw;r.gold-=lg;S.res.gold+=lg;out.gold=lg;lines.push(`周りの領主が${MYNAME}の力に震えた。政治力 +${pw}、金貨${lg}を差し出させた。`)}
@@ -1419,8 +1424,8 @@ function act(a){const[c,x,y]=a.split(':');
  if(c==='laws'){sel=null;return openSheet(lawsH)}
  if(c==='law'){if(law(x))S.laws=S.laws.filter(k=>k!==x);else{if(!fits([...S.laws,x])||S.res.power<lawCost())return;S.res.power-=lawCost();S.laws.push(x)}save();return refresh()}
  if(c==='lords')return openTab('dip','lords');
- if(c==='gift'){const r=S.rivals[+x],g=Math.round((nat('merchant')?22:15)*(1+tx('gift')));S.res.gold-=8;r.rel+=g;S.acted[+x]=1;toast(r.n+'との仲 +'+g);if(r.human)mpSend(+x+1,{type:'gift',gold:8});save();return refresh()}
- if(c==='lobby'){const r=S.rivals[+x];S.res.power-=nat('intrigue')?2:3;if(r.human)mpSend(+x+1,{type:'lobby'});r.rel+=12;S.acted[+x]=1;toast(r.n+'との仲 +12');save();return refresh()}
+ if(c==='gift'){const r=S.rivals[+x],g=Math.round((nat('merchant')?22:15)*(1+tx('gift')));S.res.gold-=giftCost();r.rel+=g;S.acted[+x]=1;toast(r.n+'との仲 +'+g);if(r.human)mpSend(+x+1,{type:'gift',gold:giftCost()});save();return refresh()}
+ if(c==='lobby'){const r=S.rivals[+x];if(S.res.power<lobbyCost())return;S.res.power-=lobbyCost();if(r.human)mpSend(+x+1,{type:'lobby'});r.rel+=10;S.acted[+x]=1;toast(r.n+'との仲 +10');save();return refresh()}
  if(c==='pact'){const r=S.rivals[+x];if(r.human)mpSend(+x+1,{type:'pact'});r.pact=1;r.rel+=5;S.acted[+x]=1;toast(r.n+'と交易協定を結びました');save();return refresh()}
  if(c==='route'){const r=S.rivals[+x];if(r.human)mpSend(+x+1,{type:'route'});S.res.gold-=10;r.route=1;r.rel+=3;S.acted[+x]=1;toast(r.n+'への航路を開きました');save();return refresh()}
  if(c==='raidq'){raidK=+x;return openSheet(raidH)}
@@ -1428,7 +1433,7 @@ function act(a){const[c,x,y]=a.split(':');
  if(c==='civic'){if(!CIVX[x]||S.civ[x])return;S.csk=x;toast(CIVX[x].n+'を整え始めました');save();return refresh()}
  if(c==='env'){const i=+x,f=S.fcs[i];if(!f||S.envT<1)return;const b0=suzOf(i);S.envT--;f.env[0]++;const a0=suzOf(i);f.suz=a0;if(a0===0&&b0!==0){ES(2);S.pending.push({type:'result',title:`${f.n}の盟主になった`,lines:[FCT[f.t].n+'があなたを頼りにしている。盟主の恩恵が加わった。'],win:true});save();return showNext()}toast(`${f.n}に使節を送りました(${f.env[0]}人)`);save();mpPub&&mpPub();return refresh()}
  if(c==='fcgo'){const f=S.fcs[+x];sheet.classList.remove('open');sheetFn=null;flyTo(wx(f.k%N),wx(Math.floor(f.k/N)));return}
- if(c==='gp'||c==='gpb'){const t=x,i=S.gpi[t]||0,g=GPL[t]&&GPL[t][i];if(!g)return;const cost=gpCost(t),miss=Math.max(0,Math.ceil(cost-(S.gpp[t]||0)));if(c==='gp'&&miss)return;if(c==='gpb'){if(S.res.gold<miss*4)return;S.res.gold-=miss*4}
+ if(c==='gp'||c==='gpb'){const t=x,i=S.gpi[t]||0,g=GPL[t]&&GPL[t][i];if(!g)return;const cost=gpCost(t),miss=Math.max(0,Math.ceil(cost-(S.gpp[t]||0)));if(c==='gp'&&miss)return;if(c==='gpb'){if(S.res.gold<miss*10)return;S.res.gold-=miss*10}
   S.gpp[t]=Math.max(0,(S.gpp[t]||0)-cost);S.gpi[t]=i+1;S.gp[g.id]=1;ES(3);S.pending.push({type:'result',title:`偉人「${g.n}」が仕えてくれた`,lines:[`${GPT[t].n}。${g.d}`],win:true});save();return showNext()}
  if(c==='ded'){const p=S.pending[0];if(!p||p.type!=='age'||!DED[x])return;S.pending.shift();S.age='gold';S.ded=x;S.pending.unshift({type:'result',title:'黄金期が始まった!',lines:[`${DED[x].n}: ${DED[x].d}(5年間)`],win:true});save();return showNext()}
  if(c==='rg'||c==='rf'||c==='rt'||c==='rh'){RG[{rg:'goal',rf:'form',rt:'tact',rh:'gen'}[c]]=x||'';return refresh()}
