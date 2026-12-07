@@ -402,6 +402,12 @@ function fixAlloc(){let over=assigned()-S.pop;for(const k of['fish','trade','bui
 function nearest(pred,ci=HI,cj=HJ){let best=-1,bd=1e9;S.tiles.forEach((t,k)=>{if(!pred(t,k))return;const d=Math.hypot(k%N-ci,Math.floor(k/N)-cj)+t.v*.4;if(d<bd){bd=d;best=k}});return best}
 const GA={ruin:{n:'崩れた家',get:{stone:3,wood:1}},tree:{n:'木',get:{wood:4}},rock:{n:'岩',get:{stone:4}}};
 const ownerAt=(i,j)=>{for(let n=0;n<4;n++){const T0=TOWNS[n];if(Math.max(Math.abs(i-T0.i),Math.abs(j-T0.j))<=TR[eraOf(n)])return n}return -1};
+// town plan: streets every 3 columns and every 5 rows around each hall, so every lot faces a street
+const planStreetO=(i,j,o)=>{const T0=TOWNS[o],dx=i-T0.i,dy=j-T0.j;if(Math.max(Math.abs(dx),Math.abs(dy))>9)return false;return((dx+1)%3+3)%3===0||((dy+2)%6+6)%6===0};
+const planStreet=(i,j)=>{const o=ownerAt(i,j);return o>=0&&planStreetO(i,j,o)};
+function streetOn(i,j){const t=T(i,j);if(!t||t.b||t.t!=='grass'||t.fc!=null)return false;const o=ownerAt(i,j);if(o<0||!planStreetO(i,j,o))return false;const T0=TOWNS[o];if(Math.max(Math.abs(i-T0.i),Math.abs(j-T0.j))<=2)return true;
+ for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const u=T(i+a,j+b);if(u&&u.b&&(u.b.o||0)===o)return true}return false}
+const isStreetish=(i,j)=>{const t=T(i,j);return !!t&&(t.road||(!t.b&&planStreet(i,j)))&&t.t!=='water'};
 const wild=(t,k)=>t.t in GA&&(k==null||ownerAt(k%N,Math.floor(k/N))<1);
 const ADJ={field:{field:{food:.5},coop:{food:.5}},market:{house:{gold:.5},harbor:{gold:1},w_gate:{gold:2}},academy:{plaza:{sci:1},cathedral:{sci:1},w_star:{sci:2},w_lib:{sci:2}},
  tavern:{house:{cul:.25},plaza:{cul:.5}},plaza:{market:{cul:.5},tavern:{cul:.5},cathedral:{cul:1}},cathedral:{plaza:{cul:1},monument:{cul:1},w_bell:{cul:2}},pasture:{pasture:{gold:.5},field:{food:.25}},harbor:{market:{gold:1}}};
@@ -410,9 +416,9 @@ function adjAt(kind,k){const R=ADJ[kind];if(!R)return{};const i=k%N,j=Math.floor
 const adjSum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 let adjC=null,adjK='';function adjb(){let nb=0;for(const t of S.tiles)if(t.b&&t.b.done&&!t.b.o)nb++;const key=S.turn+'_'+nb+'_'+(S.proj?S.proj.k:'');if(adjC&&key===adjK)return adjC;const o={food:0,gold:0,sci:0,cul:0};
  S.tiles.forEach((t,k)=>{if(t.b&&t.b.done&&!t.b.o&&ADJ[t.b.k]){const a=adjAt(t.b.k,k);for(const y in a)o[y]+=a[y]}});adjK=key;return adjC=o}
-function reserveTile(kind){const cs=[];S.tiles.forEach((t,k)=>{if(t.t==='grass'&&!t.b&&!t.road&&t.fc==null&&ownerAt(k%N,Math.floor(k/N))<1)cs.push([Math.hypot(k%N-HI,Math.floor(k/N)-HJ)+t.v*.4,k])});
+function reserveTile(kind){const cs=[];S.tiles.forEach((t,k)=>{if(t.t==='grass'&&!t.b&&!t.road&&t.fc==null&&ownerAt(k%N,Math.floor(k/N))<1&&!planStreetO(k%N,Math.floor(k/N),0))cs.push([Math.hypot(k%N-HI,Math.floor(k/N)-HJ)+t.v*.4,k])});
  if(!cs.length){const k=nearest(wild);if(k<0)return -1;S.tiles[k].t='grass';return k}
- cs.sort((a,b)=>a[0]-b[0]);const top=cs.slice(0,14);let best=top[0];if(kind&&ADJ[kind]){let bs=-1e9;for(const c of top){const sc=adjSum(adjAt(kind,c[1]))*1.6-c[0]*.25;if(sc>bs){bs=sc;best=c}}}return best[1]}
+ if(['field','pasture','coop'].includes(kind))cs.forEach(c=>{if(c[0]<3.6)c[0]+=12});cs.sort((a,b)=>a[0]-b[0]);const top=cs.slice(0,14);let best=top[0];if(kind&&ADJ[kind]){let bs=-1e9;for(const c of top){const sc=adjSum(adjAt(kind,c[1]))*1.6-c[0]*.25;if(sc>bs){bs=sc;best=c}}}return best[1]}
 function startNext(){if(S.proj||!S.queue.length)return;const k=S.queue.shift(),tile=k==='harbor'?harborSpot(0):reserveTile(k);if(tile<0)return;if(k==='harbor')placeHarbor(tile,{k,done:0});else S.tiles[tile].b={k,done:0};S.proj={k,p:0,tile}}
 // ---------- season ----------
 const pct=n=>Math.round(n);
@@ -439,8 +445,8 @@ function battle2(A,af,D,df,tact,o={}){const t=TACT[tact]||TACT.front,se=S.turn%4
 function eraOf(n){return n===0?(S.era||0):rEra(S.rivals[n-1])}
 function rivalHarbor(n){const r=S.rivals[n];if(r.human)return;if(r.harbor||(r.dev||0)<3)return;const k=harborSpot(n+1);if(k<0)return;placeHarbor(k,{k:'harbor',done:1,o:n+1,t0:0});r.harbor=1}
 function rivalGrow(n){if(S.rivals[n].human)return;const r=S.rivals[n],T0=TOWNS[n+1],want=Math.floor(r.dev||0);rivalHarbor(n);let have=S.tiles.filter(t=>t.b&&t.b.o===n+1&&t.b.k!=='hall'&&t.b.k!=='harbor').length,g=0;
- while(have<want&&g++<6){const kind=RBUILD[r.trait][have%RBUILD[r.trait].length];let k=nearest((t,k)=>t.t==='grass'&&!t.b&&!t.road,T0.i,T0.j);
-  if(k<0||Math.hypot(k%N-T0.i,Math.floor(k/N)-T0.j)>8){k=nearest((t,k)=>(t.t in GA)&&!t.road,T0.i,T0.j);if(k<0)break;S.tiles[k].t='grass'}
+ while(have<want&&g++<6){const kind=RBUILD[r.trait][have%RBUILD[r.trait].length];let k=nearest((t,k)=>t.t==='grass'&&!t.b&&!t.road&&!planStreetO(k%N,Math.floor(k/N),n+1),T0.i,T0.j);
+  if(k<0||Math.hypot(k%N-T0.i,Math.floor(k/N)-T0.j)>8){k=nearest((t,k)=>(t.t in GA)&&!t.road&&!planStreetO(k%N,Math.floor(k/N),n+1),T0.i,T0.j);if(k<0)break;S.tiles[k].t='grass'}
   S.tiles[k].b={k:kind,done:1,o:n+1,t0:0};have++}}
 function rivalTurn(rep){const se=S.turn%4;
  for(const r of S.rivals){if(r.human){r.rel=clamp(r.rel+(r.pact?2:0)+(r.route?1:0)-Math.sign(r.rel)*.5-r.rel*.02,-100,100);continue}if(Math.random()<.3)r.pop++;if(r.gold>120){r.gold-=25;r.dev=(r.dev||0)+.25}r.food+=r.pop*(r.trait==='農'?1.6:1.2)*SF[se]-r.pop;r.gold+=r.pop*(r.trait==='商'?1:.5);
@@ -805,7 +811,7 @@ const fcObjs=[];function buildFCs(){for(const o of fcObjs)scene.remove(o);fcObjs
 const soldGeo=(()=>{const L=[];P(L,cyl(.05,.065,.17,7),'#b8321f');P(L,sph(.045,7,5),'#eec39a',0,.21,0);P(L,cone(.05,.07,7),'#8a9096',0,.24,0);P(L,cyl(.006,.006,.36,4),'#6b4a2e',.07,0,0);P(L,cone(.015,.05,4),'#c9ced2',.07,.36,0);P(L,box(.02,.1,.07),'#6b4a2e',-.06,.06,0);return merge(L)})();
 // season look
 const SEASON_TINT=['#ffffff','#fff8ea','#ffe7c2','#e6eef6'];
-function tileColS(tl,k){const se=S.turn%4;const ow=k!=null&&tl.t==='grass'?ownerAt(k%N,Math.floor(k/N)):-1;const base=new THREE.Color(ow>=0?shade(PAVE[eraOf(ow)],(tl.v-.5)*.05):tl.road&&tl.t==='grass'?shade('#a89272',(tl.v-.5)*.06):tileCol(tl));if(ow>=0)base.lerp(C.set(TOWNS[ow].col),ow===0?.2:.16);if(se===2&&tl.t!=='sand')base.lerp(new THREE.Color('#b59a3c'),.35);if(se===3)base.lerp(new THREE.Color('#f2f6f8'),tl.t==='sand'?.3:.62);return base}
+function tileColS(tl,k){const se=S.turn%4;const ow=k!=null&&tl.t==='grass'?ownerAt(k%N,Math.floor(k/N)):-1;const ii=k!=null?k%N:0,jj=k!=null?Math.floor(k/N):0,EEo=ow>=0?eraOf(ow):0,stt=ow>=0&&(tl.road&&!tl.b||streetOn(ii,jj)),lawn=ow>=0&&!stt&&!tl.b&&EEo<5;const base=new THREE.Color(stt&&tl.road&&EEo>=4?shade(STREETC[Math.min(EEo,6)],(tl.v-.5)*.03):stt&&EEo<4?hsl(92+tl.v*6,40+EEo*2,44+tl.v*3):lawn?hsl(92+tl.v*6,40+EEo*2,44+tl.v*3):ow>=0?shade(PAVE[EEo],(tl.v-.5)*.05):tl.road&&tl.t==='grass'?shade('#a89272',(tl.v-.5)*.06):tileCol(tl));if(ow>=0)base.lerp(C.set(TOWNS[ow].col),stt?.06:lawn?.08:ow===0?.2:.16);if(se===2&&tl.t!=='sand')base.lerp(new THREE.Color('#b59a3c'),.35);if(se===3)base.lerp(new THREE.Color('#f2f6f8'),tl.t==='sand'?.3:.62);return base}
 const hemi=scene.children.find(o=>o.isHemisphereLight);
 function seasonLook(){const se=S.turn%4;MAT.color.set(SEASON_TINT[se]);
  S.tiles.forEach((tl,k)=>{const n=topIdx.indexOf(k);if(n>=0)topM.setColorAt(n,tileColS(tl,k))});topM.instanceColor.needsUpdate=true;
@@ -814,6 +820,7 @@ function seasonLook(){const se=S.turn%4;MAT.color.set(SEASON_TINT[se]);
 
 const E=()=>S.era||0;
 let curE=0,curY=.34;const ME=()=>curE;
+const STREETC=['#9b7f58','#a3876a','#948b7d','#8c867c','#7f7a72','#807b74','#8d8a86'];
 const PAVE=['#a8916a','#b49d78','#c5bba9','#d3cbbd','#dcd5c8','#e4ded2','#ece7dd'];
 const ROOF=[['#b89a5e','#a98a52'],['#c8452f','#d3643a'],['#b23a28','#bf4a2c'],['#4f5d73','#5a6a84'],['#3f8a76','#4a977f'],['#2b4fa0','#3560b0'],['#8a1f2e','#9c2a38']];
 const WALLC=[['#a87a4f','#9c7049'],['#f2e4c4','#efe0cf'],['#f0e6d4','#eadcc6'],['#e2dacb','#d8cfbe'],['#ece6da','#e4dccd'],['#f2ede3','#ebe4d6'],['#f6f2ea','#efe9de']];
@@ -851,15 +858,28 @@ M.hall=()=>{const EE=ME(),e=Math.min(EE,3),L=[];
  return merge(L)};
 const HALLFLAG=e=>(e=Math.min(e,3))===0?[.38,.82,.3]:[.26*(e===3?1.12:1),[0,.7,1.1,1.5][e]+.68,-.22*(e===3?1.12:1)];
 M.grass=(r,v)=>{const L=[];const i=tileOfV.i,j=tileOfV.j;
- const ow=ownerAt(i,j);if(ow>=0&&S.tiles[i+j*N].road&&eraOf(ow)>=4){const EE=eraOf(ow);for(let a=0;a<4;a++)for(let b=0;b<4;b++)P(L,box(.22,.016,.22),shade(EE>=6?'#8d8a86':'#7f7a72',((a*7+b*3+i+j)%5-2)*.025),-.36+a*.24,0,-.36+b*.24);
+ const ow=ownerAt(i,j),stt=ow>=0&&(S.tiles[i+j*N].road||streetOn(i,j));
+ if(stt&&!S.tiles[i+j*N].road){const EE=eraOf(ow),hz=isStreetish(i-1,j)||isStreetish(i+1,j),vt=isStreetish(i,j-1)||isStreetish(i,j+1),sc=STREETC[EE];
+  const H=hz||!vt,V=vt,W=.6;
+  if(H)P(L,box(1.001,.014,W),sc,0,0,0);if(V)P(L,box(W,.014,1.001),sc,0,0,0);
+  if(EE>=2){const cb=(x,z)=>P(L,box(.13,.012,.13),shade(sc,((Math.round(x*40)+Math.round(z*30)+i*7+j)%5-2)*.035),x,.012,z);for(let a=0;a<6;a++)for(let b=0;b<4;b++){const u=-.42+a*.168,w=-.22+b*.147;if(H)cb(u,w);if(V)cb(w,u)}
+   const kerb=EE>=5?'#e8e1d2':EE>=3?'#cfc6b4':'#b8ad98';if(H&&!V)for(const z of[-.31,.31])P(L,box(1.001,.03,.035),kerb,0,0,z);if(V&&!H)for(const x of[-.31,.31])P(L,box(.035,.03,1.001),kerb,x,0,0)}
+  else{const rut=(x,z,al)=>P(L,box(al?.98:.05,.016,al?.05:.98),shade(sc,-.16),x,0,z);if(H){rut(0,-.12,1);rut(0,.12,1)}if(V){rut(-.12,0,0);rut(.12,0,0)}for(let k=0;k<3;k++)P(L,ico(.025+r()*.02,0),'#8f8676',-.25+r()*.5,0,-.25+r()*.5)}
+  if(EE>=5&&(i*3+j)%6===3){const x=.42,z=-.42;P(L,cyl(.012,.012,.8,5),'#5a3a22',x,0,z);P(L,box(.02,.26,.14),TOWNS[ow].col,x,.5,z+.08);P(L,box(.022,.03,.14),'#e8c15a',x,.37,z+.08)}
+  if(EE>=1&&(i*3+j)%(EE>=4?3:4)===0){const x=.42,z=-.42;P(L,cyl(.018,.022,.5,5),EE>=2?'#3a3a3a':'#5a3a22',x,0,z);P(L,box(.07,.08,.07),'#ffe7a0',x,.5,z);P(L,cone(.06,.05,4),EE>=2?'#3a3a3a':'#5a3a22',x,.58,z,{ry:Math.PI/4})}
+  return merge(L)}
+ if(stt){const EE=eraOf(ow);for(let a=0;a<4;a++)for(let b=0;b<4;b++)P(L,box(.22,.016,.22),shade(EE>=6?'#8d8a86':'#7f7a72',((a*7+b*3+i+j)%5-2)*.025),-.36+a*.24,0,-.36+b*.24);
   const lamp=(x,z)=>{P(L,cyl(.018,.024,.62,6),'#2e2e2e',x,0,z);P(L,box(.09,.1,.09),'#fff1b8',x,.62,z);P(L,sph(.075,6,5),'#ffe9a0',x,.67,z,{s:[1,.8,1]});P(L,cone(.07,.06,4),'#2e2e2e',x,.72,z,{ry:Math.PI/4})};
-  if((i+j)%2===0){lamp(-.42,-.42);lamp(.42,.42)}else if(EE>=5){const col=TOWNS[ow].col;for(const[x,z]of[[.42,-.42],[-.42,.42]]){P(L,cyl(.012,.012,.8,5),'#5a3a22',x,0,z);P(L,box(.02,.26,.14),col,x,.5,z+(z>0?-.08:.08));P(L,box(.022,.03,.14),'#e8c15a',x,.37,z+(z>0?-.08:.08))}}
+  const q=(i*3+j)%6;if(q===0||S.tiles[i+j*N].road&&q===3){lamp(.42,-.42);if(S.tiles[i+j*N].road)lamp(-.42,.42)}else if(q===3&&EE>=5){const col=TOWNS[ow].col;for(const[x,z]of[[.42,-.42]]){P(L,cyl(.012,.012,.8,5),'#5a3a22',x,0,z);P(L,box(.02,.26,.14),col,x,.5,z+(z>0?-.08:.08));P(L,box(.022,.03,.14),'#e8c15a',x,.37,z+(z>0?-.08:.08))}}
   return merge(L)}
  if(ow<0||S.tiles[i+j*N].road){if(S.tiles[i+j*N].road){for(let k=0;k<3;k++)P(L,ico(.03+r()*.02,0),'#9a8f7c',-.35+r()*.7,0,-.35+r()*.7);return merge(L)}for(let k=0;k<6;k++)P(L,cone(.02,.06+r()*.05,4),'#5f9a35',-.4+r()*.8,0,-.4+r()*.8);if(v>.72)for(let k=0;k<6;k++)P(L,sph(.022,5,4),['#fff6c8','#f4b6c2','#ffe066'][k%3],-.38+r()*.76,.03,-.38+r()*.76);return merge(L)}
  const EE=eraOf(ow),e=Math.min(EE,3);
  if(EE>=5){for(let a=0;a<2;a++)for(let b=0;b<2;b++)P(L,box(.46,.014,.46),(a+b+i+j)%2?(EE>=6?'#f4efe6':'#ebe4d6'):(EE>=6?'#c9b48a':'#c8beab'),-.235+a*.47,0,-.235+b*.47);if(EE>=6){P(L,box(.96,.016,.03),'#e0b84a',0,0,0);P(L,box(.03,.016,.96),'#e0b84a',0,0,0)}}
- else if(e>=2)for(let a=0;a<3;a++)for(let b=0;b<3;b++)P(L,box(.27,.012,.27),shade(PAVE[EE],(r()-.5)*.06),-.31+a*.31,0,-.31+b*.31);
- else for(let k=0;k<5;k++)P(L,ico(.04+r()*.03,0),'#9a8f7c',-.35+r()*.7,0,-.35+r()*.7);
+ if(EE<5){for(let k=0;k<5;k++)P(L,cone(.018,.05+r()*.04,4),'#4f8a30',-.4+r()*.8,0,-.4+r()*.8);const g=v*7%1;
+  if(g<.3){P(L,cyl(.025,.03,.18,5),'#6b4a2e',.2,0,.2);P(L,ico(.15,1),'#4a8a34',.2,.26,.2);P(L,ico(.1,1),'#5a9a3c',.12,.36,.26)}
+  else if(g<.55){for(let n=0;n<5;n++)P(L,ico(.055,1),'#477f2f',-.36+n*.18,.03,.4);for(let n=0;n<6;n++)P(L,sph(.022,5,4),['#e0607a','#ffd65a','#f4f4f4','#b58ee0'][n%4],-.3+r()*.6,.03,-.1+r()*.4)}
+  else if(g<.75&&EE>=1){P(L,box(.5,.02,.36),'#6e4f30',0,.0,0);for(let a=0;a<3;a++)P(L,box(.44,.05,.06),'#5f9a35',0,.02,-.12+a*.12)}
+  return merge(L)}
  const pick=v*10%1;
  if(EE>=4&&pick>=.9){if(pick<.95||EE<5){P(L,box(.22,.12,.22),'#c6bba4',0,0,0);P(L,box(.1,.3,.08),'#e4ddcf',0,.12,0);P(L,sph(.05,6,5),'#e4ddcf',0,.46,0);P(L,box(.2,.03,.03),'#e4ddcf',0,.36,0)}
   else{P(L,cyl(.3,.32,.1,14),'#d9d1bf');P(L,cyl(.26,.26,.02,14),'#6fb0d0',0,.09,0);P(L,cyl(.05,.06,.3,8),'#e4ddcf');P(L,cyl(.12,.1,.04,10),'#d9d1bf',0,.3,0);P(L,sph(.03,6,4),'#bfe6f5',0,.36,0)}}
@@ -949,12 +969,12 @@ const objs=new Array(N*N).fill(null),keys=new Array(N*N).fill(null);
 function stageOf(tl){const b=tl.b;if(!b)return 0;if(!b.done){const pr=S.proj&&S.proj.tile===tl._k?S.proj.p/BLD[S.proj.k].l:0;return Math.min(3,Math.floor(pr*4))}
  if(b.k==='field')return[1,3,4,0][S.turn%4];return 0}
 function bldKey(tl){if(!tl.b)return'';return tl.b.k+(tl.b.done?'':'_s')+stageOf(tl)+'e'+eraOf(tl.b.o||0)}
-function statKey(tl,k){if(tl.b)return'';if(tl.t==='grass'){const ow=ownerAt(k%N,Math.floor(k/N));return'g'+(ow>=0?ow+'e'+eraOf(ow):'')+(tl.road?'r':'')}return tl.t}
+function statKey(tl,k){if(tl.b)return'';if(tl.t==='grass'){const ow=ownerAt(k%N,Math.floor(k/N));return'g'+(ow>=0?ow+'e'+eraOf(ow):'')+(tl.road?'r':'')+(ow>=0&&streetOn(k%N,Math.floor(k/N))?'s':'')}return tl.t}
 function makeObj(k,tl){const i=k%N,j=Math.floor(k/N),r=rng((tl.v*1e6)|0),y=topY(tl),g=new THREE.Group();g.position.set(wx(i),y,wx(j));g.userData.idx=k;g.userData.anim=[];tileOfV.i=i;tileOfV.j=j;
  const b=tl.b,ow=b.o||0;curE=eraOf(ow);curY=y;if(b.k==='harbor')g.rotation.y=b.dir||0;
  const pn=performance.now();if(pn-waveT<300&&!ow)g.userData.born=pn+Math.hypot(i-HI,j-HJ)*170;else if(booted&&!ow)g.userData.born=pn;
  const st=stageOf(tl);const geo=!b.done?M.scaffold(r,tl.v,st):M[b.k](r,tl.v,st);if(b.done&&b.k!=='harbor')aoGeo(geo);
- if(b.done&&['house','tavern','barracks'].includes(b.k))g.rotation.y=tl.v<.5?0:Math.PI/2;
+ if(b.done&&['house','tavern','barracks'].includes(b.k)){const fc=[[0,1,0],[1,0,Math.PI/2],[0,-1,Math.PI],[-1,0,-Math.PI/2]].filter(([a,c])=>isStreetish(i+a,j+c));g.rotation.y=fc.length?fc[Math.floor(tl.v*fc.length)%fc.length][2]:tl.v<.5?0:Math.PI/2}
  if(b.done&&b.k==='hall'){const f=flag(TOWNS[ow].col);f.position.set(...HALLFLAG(curE));g.add(f);g.userData.anim.push(t=>waveFlag(f,t+ow))}
  if(b.done&&b.k==='barracks'){const f=flag(ow?TOWNS[ow].col:'#b8321f');f.position.set(-.38,.5,.3);g.add(f);g.userData.anim.push(t=>waveFlag(f,t+1))}
  if(b.done&&b.k==='plaza')for(const[x,z]of[[-.36,.36],[.36,-.36]]){const f=flag('#7d4cb3');f.position.set(x,.54,z);g.add(f);g.userData.anim.push(t=>waveFlag(f,t+x))}
